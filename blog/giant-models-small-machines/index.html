@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Giant Models, Small Machines</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Spectral:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a calm journal article for a smart reader with no background; plain words, real numbers.
+   IDEA: a one-page research feature, the kind a university magazine runs.
+   PICTURE: a memory "ladder" (GPU, RAM, SSD, second computer) with experts as tiles, the few active ones lit.
+   COLOUR and TYPE: white, ink, ultramarine accent, cool grey; Spectral headings and Inter body.
+   LAYOUT: one reading column with the figure breaking wider, a results strip and plain link list. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#0d0e18);--ink:light-dark(#14110f,#eceaf4);--mute:light-dark(#5d5b66,#a3a1b3);
+  --rule:light-dark(#e4e3ea,#262838);--acc:light-dark(#1d2bd8,#8f99ff);--accbg:light-dark(#eef0ff,#191c3a);
+  --tile:light-dark(#d9dbe6,#2c2f45);--panel:light-dark(#f6f6f9,#141626)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.62 Inter,system-ui,sans-serif;overflow-x:clip}
+main{max-width:760px;margin:0 auto;padding:clamp(28px,5vw,64px) max(5vw,16px) 56px}
+h1,h2{font-family:Spectral,Georgia,serif;font-weight:600;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,5.4vw,50px);line-height:1.06;letter-spacing:-.01em}
+h2{font-size:25px;line-height:1.2;margin:44px 0 10px}
+.dek{font-family:Spectral,Georgia,serif;font-size:21px;line-height:1.45;color:var(--mute);margin:16px 0 0}
+.by{font-size:14px;color:var(--mute);margin:18px 0 0}
+p{margin:12px 0}
+a{color:var(--acc);text-underline-offset:3px}
+a:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:3px}
+figure{margin:32px 0 8px;background:var(--panel);border-radius:14px;padding:20px 20px 14px}
+figcaption{font-size:14px;color:var(--mute);margin-top:8px}
+.lad{display:grid;gap:10px}
+.rung{display:grid;grid-template-columns:150px 1fr;gap:14px;align-items:center}
+.rung b{font-weight:600;font-size:15px;display:block}
+.rung small{color:var(--mute);font-size:13px;display:block;line-height:1.3}
+.tiles{display:flex;flex-wrap:wrap;gap:4px}
+.tiles i{width:14px;height:14px;border-radius:3px;background:var(--tile);display:block}
+@keyframes pulse{50%{opacity:.45}}
+.ladhd{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-weight:600;font-size:15px}
+.ladbtn{font:500 13px Inter,sans-serif;border:1px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:99px;padding:3px 12px;cursor:pointer}
+.tiles i{transition:background .25s,box-shadow .25s,transform .25s}
+.tiles i.g{background:var(--acc);transform:scale(1.25)}
+.tiles i.c{background:#d9822b;transform:scale(1.25)}
+.tiles i.f{background:#2e9e6b;transform:scale(1.25)}
+.tiles i.s{background:transparent;box-shadow:inset 0 0 0 2px var(--mute);transform:scale(1.25)}
+.fly{position:fixed;width:14px;height:14px;border-radius:3px;background:#2e9e6b;z-index:5;pointer-events:none;transition:transform .7s cubic-bezier(.4,.1,.2,1),opacity .3s}
+.lglg{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:12px;font-size:13px;color:var(--mute)}
+.lglg i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.lglg i.g{background:var(--acc)}.lglg i.c{background:#d9822b}.lglg i.f{background:#2e9e6b}.lglg i.s{box-shadow:inset 0 0 0 2px var(--mute)}
+.ladmsg{font-size:14px;margin-top:8px;min-height:1.4em}
+.mch .mg{margin:12px 0 16px}
+.mgt b{font-size:15px}.mgt span{display:block;font-size:13px;color:var(--mute);margin-bottom:6px}
+.mr{display:grid;grid-template-columns:7.5em minmax(0,1fr) 10.5em;gap:10px;align-items:center;font-size:13.5px;margin:4px 0}
+.mtk{height:18px}.mtk .bb{height:18px}
+.bb.st{background:var(--tile)}.bb.ae{background:#7f88e8}.bb.fe{background:var(--acc)}
+.mv{white-space:nowrap}
+@media(max-width:600px){.mr{grid-template-columns:6.5em minmax(0,1fr);}.mv{grid-column:2;margin-top:-2px;font-size:12.5px}}
+.tfbox{border:1.5px dashed var(--rule);border-radius:10px;padding:8px 10px;margin:6px 0;min-height:44px}
+.tfbox.gpu{border-color:var(--acc);border-style:solid}.tfbox.ram{border-color:#d9822b;border-style:solid}
+.tfrow{display:grid;grid-template-columns:2fr 3fr;gap:10px}
+.tfl{font-size:12.5px;color:var(--mute);margin-bottom:6px}
+.tft{display:flex;flex-wrap:wrap;gap:4px;min-height:18px}
+.tft i{width:16px;height:16px;border-radius:3px;display:block;background:var(--tile);position:relative}
+.tft i.hit{outline:2.5px solid #2e9e6b;outline-offset:1px}
+@media(max-width:600px){.tfrow{grid-template-columns:1fr}}
+.cpbtns{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.ladbtn.on{background:var(--acc);color:var(--bg);border-color:var(--acc)}
+.cpchart{position:relative;display:grid;grid-template-columns:3.2em 1fr;gap:8px 10px;align-items:center;padding-top:22px}
+.cpl{font-size:13px;font-weight:600;color:var(--mute)}
+.cplane{display:flex;height:30px}
+.cpb{height:30px;border-radius:5px;font-size:12px;line-height:30px;color:#fff;padding:0 6px;white-space:nowrap;overflow:hidden;box-sizing:border-box;transition:width 1.6s cubic-bezier(.4,.1,.2,1)}
+.cpb.at{background:#7a4fd6;margin-right:2px}.cpb.ge{background:var(--acc)}.cpb.ce{background:#d9822b}
+.cpb.gap{background:repeating-linear-gradient(45deg,transparent 0 5px,var(--rule) 5px 7px);color:var(--mute);margin-right:2px}
+.cpend{position:absolute;top:0;bottom:-4px;border-left:2.5px dashed var(--ink);transition:left 1.6s cubic-bezier(.4,.1,.2,1)}
+.cpend span{position:absolute;top:0;left:6px;font-size:12px;font-weight:600;white-space:nowrap}
+.fcf .mgt{margin:10px 0 4px}
+.fcax{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin-left:calc(11em + 10px);margin-right:calc(4.5em + 10px)}
+.fr2{display:grid;grid-template-columns:11em minmax(0,1fr) 4.5em;gap:10px;align-items:center;font-size:13.5px;margin:5px 0}
+.fct{position:relative;height:22px}
+.fz{position:absolute;top:-3px;bottom:-3px;border-left:2px solid var(--ink)}
+.fb{position:absolute;top:0;height:22px;border-radius:4px}.fb.g{background:#2e9e6b}.fb.b{background:#c2362b}
+@media(max-width:600px){.fr2{grid-template-columns:8em minmax(0,1fr) 4em}.fcax{margin-left:calc(8em + 10px);margin-right:calc(4em + 10px)}}
+h3.lvh{font-family:Spectral,Georgia,serif;font-size:27px;font-weight:600;color:var(--acc);margin:42px 0 12px;padding-top:14px;border-top:1px solid var(--rule)}
+h4.ip{font-size:18px;margin:30px 0 8px}h4.ip::before{content:"In progress";display:none}
+.refs{font-size:14px;padding-left:22px}.refs li{margin:3px 0}
+.eq2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:8px 0 18px}.eq2 .eq{font-size:17px;margin:6px 0 14px}.eq2 .eqw{margin:-6px 0 0}.eqh{font-weight:600;text-align:center;font-size:15px}@media(max-width:640px){.eq2{grid-template-columns:1fr}}
+.strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:22px 0 6px}
+.stat{border-top:2px solid var(--acc);padding-top:10px}
+.stat .n{font-family:Spectral,Georgia,serif;font-size:clamp(26px,4vw,34px);font-weight:600;line-height:1.1;white-space:nowrap}
+.stat .l{font-size:14px;color:var(--mute);line-height:1.4;margin-top:4px}
+.note{background:var(--accbg);border-radius:12px;padding:14px 18px;margin:18px 0}
+.note p{margin:6px 0}
+ul.prs{list-style:none;padding:0;margin:10px 0}
+ul.prs li{display:grid;grid-template-columns:150px 1fr;gap:12px;padding:9px 0;border-bottom:1px solid var(--rule)}
+ul.prs .w{font-size:14px;color:var(--mute)}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:99px;background:var(--accbg);color:var(--acc);margin-left:6px;white-space:nowrap}
+.tag.m{background:var(--acc);color:var(--bg)}
+h3{font-family:Spectral,Georgia,serif;font-size:19px;font-weight:600;margin:20px 0 2px}
+.levers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:16px 0}
+.lev{background:var(--accbg);border-radius:12px;padding:12px 14px}
+.lev b{display:block;font-family:Spectral,Georgia,serif;font-size:18px;color:var(--acc)}
+.lev span{display:block;font-size:14px;line-height:1.4;margin-top:4px}
+@media(max-width:700px){.levers{grid-template-columns:repeat(2,minmax(0,1fr))}}
+ol.tricks{padding-left:22px;margin:6px 0}ol.tricks li{margin:10px 0}.steps{display:block;width:100%;height:auto;border-radius:10px;margin:14px 0}.det{display:block;font-size:15px;color:var(--mute);margin-top:3px;line-height:1.5}
+.jr{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,2fr);gap:4px 12px;align-items:center;margin:16px 0;font-size:14px}
+.jr .bar{height:18px;border-radius:4px;background:var(--acc);position:relative}
+.jr .v{font-weight:600;font-size:13px;white-space:nowrap}
+.jr .lab{line-height:1.3}
+.jr .bw{display:flex;align-items:center;gap:8px}
+@media(max-width:600px){.jr{grid-template-columns:1fr;gap:2px}.jr .bw{margin-bottom:6px}}ol.tricks li{margin:9px 0}
+.gate{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;margin:26px 0;position:relative}
+.gs{position:relative;padding:0 6px}
+.gs::before{content:"";position:absolute;top:20px;left:0;right:0;height:3px;background:var(--tile)}
+.gs:first-child::before{left:50%}.gs.end::before{right:50%}
+.gn{position:relative;z-index:1;width:42px;height:42px;margin:0 auto 12px;border-radius:50%;background:var(--bg);border:3px solid var(--acc);color:var(--acc);font:600 18px/36px Inter,sans-serif;text-align:center}
+.gs.end .gn{background:var(--acc);color:var(--bg)}
+.gc{background:var(--panel);border-radius:12px;padding:12px 12px 14px;height:calc(100% - 54px);box-sizing:border-box;border-top:3px solid var(--acc)}
+.gs.end .gc{background:var(--accbg)}
+.gh{font-weight:600;font-size:15px;line-height:1.25;margin-bottom:6px}
+.gc p{font-size:13.5px;line-height:1.4;margin:0 0 8px;color:var(--ink)}
+.gtm{display:inline-block;font-size:11.5px;font-weight:600;padding:1px 8px;border-radius:99px;background:var(--accbg);color:var(--acc)}
+@media(max-width:700px){.gate{grid-template-columns:1fr;gap:10px}.gs{display:grid;grid-template-columns:42px 1fr;gap:12px;padding:0}
+.gs::before{top:0;bottom:-10px;left:20px;right:auto;width:3px;height:auto}.gs:first-child::before{left:20px;top:21px}.gs.end::before{display:none}
+.gn{margin:0}.gc{height:auto}}
+.sk{display:flex;align-items:stretch;gap:6px;margin:22px 0;font-family:Caveat,cursive}
+.skb{flex:1;border:2px solid var(--ink);border-radius:255px 14px 225px 14px/14px 225px 14px 255px;padding:10px 10px 12px;background:var(--bg);transform:rotate(-.6deg)}
+.skb:nth-child(4n+3){transform:rotate(.5deg)}
+.skb b{display:block;font-size:22px;line-height:1.1;color:var(--acc)}
+.skb span{display:block;font-size:18px;line-height:1.15;margin-top:4px}
+.skb.ok{border-color:var(--acc);background:var(--accbg)}
+.ska{align-self:center;font-size:30px;color:var(--mute);flex:none}
+@media(max-width:700px){.sk{flex-direction:column}.ska{transform:rotate(90deg);align-self:center;line-height:1}}
+.fg{margin:20px 0;background:#fff;border-radius:12px;padding:10px;border:1px solid var(--rule)}
+.fg img{display:block;width:100%;height:auto}
+.fg figcaption{color:#5d5b66;padding:6px 4px 0}
+.mini{background:var(--panel);border-radius:12px;padding:14px 16px;margin:16px 0}
+.mt{font-weight:600;font-size:15px;margin-bottom:8px}
+.bc{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,2fr);gap:6px 12px;align-items:center;font-size:14px}
+.bt{display:flex;align-items:center;gap:8px}.bt span{font-weight:600;font-size:13px;white-space:nowrap}
+.bb{height:20px;border-radius:4px;background:var(--tile)}.bb.hi{background:var(--acc)}
+.gv{position:relative;display:grid;gap:6px}
+.gr{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,2fr);gap:12px;align-items:center;font-size:14px}
+.gt{position:relative;height:22px}
+.gt .bb{height:22px}
+.gt .ln{position:absolute;top:-4px;bottom:-4px;border-left:2px solid var(--ink)}
+.gt .ln.d{border-left-style:dashed;opacity:.6}
+.pass{color:var(--acc);font-weight:600}.fail{color:#c2362b;font-weight:600}
+@media(max-width:600px){.bc,.gr{grid-template-columns:1fr;gap:2px}.bt,.gt{margin-bottom:6px}}
+.cases{display:grid;gap:14px;margin:16px 0}
+.case{background:var(--panel);border-radius:12px;padding:14px 16px}
+.case h3{margin:0 0 2px}
+.case .hw{font-size:14px;color:var(--mute);margin-bottom:10px}
+.cb{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:4px 10px;align-items:center;font-size:13px}
+.cb .t{position:relative;height:16px}
+.cb .f{height:16px;border-radius:3px}
+.cb .m{background:var(--acc)}.cb .h{background:var(--tile)}
+.cb .v{font-weight:600;white-space:nowrap}
+.case .x{font-family:Spectral,Georgia,serif;font-size:22px;font-weight:600;margin-top:8px}
+.case .r{font-size:14px;margin-top:2px}
+.tag.p{background:#fff0c2;color:#7a5600}
+.kns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0 4px}
+.kn{background:var(--accbg);border-radius:10px;padding:8px 12px}
+.kn b{display:block;font-family:Spectral,Georgia,serif;font-size:22px;line-height:1.15;color:var(--acc);white-space:nowrap}
+.kn span{display:block;font-size:14.5px;line-height:1.35;color:var(--ink)}
+@media(max-width:600px){.kns{grid-template-columns:1fr}}
+.cl{padding-left:20px}.cl li{margin:6px 0}.xb{color:var(--acc);white-space:nowrap}
+.eqw{font-size:14.5px;color:var(--mute);margin:-10px 0 18px;text-align:center}
+.eq{font-family:Spectral,Georgia,serif;font-size:19px;text-align:center;margin:14px 0 18px;padding:10px;background:var(--panel);border-radius:10px;overflow-x:auto;white-space:nowrap}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 4px;font-size:16px}
+.fr>span:first-child{border-bottom:1.5px solid currentColor;padding:0 4px 2px}.fr>span:last-child{padding:2px 4px 0}
+.tkp{border-left:4px solid var(--acc);padding:4px 0 4px 14px;margin:18px 0 26px}
+.tk{color:var(--acc)}
+ul.links{padding-left:20px}ul.links li{margin:6px 0}
+footer{margin-top:44px;padding-top:14px;border-top:1px solid var(--rule);font-size:14px;color:var(--mute)}
+@media(max-width:600px){
+  .rung{grid-template-columns:1fr;gap:6px}
+  .strip{grid-template-columns:1fr}
+  ul.prs li{grid-template-columns:1fr;gap:2px}
+  .dek{font-size:19px}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>Giant AI models on machines too small for them</h1>
+  <p class="dek">Running 320B–1.6T-parameter mixture-of-experts (MoE) models on hardware 1.4–49× too small, without losing accuracy.</p>
+  <p class="by">Carmen Lok · December 2026</p>
+</header>
+
+<h2>The problem</h2>
+<p>The best open models are 170–850 GB, built for $100k+ GPU servers. But an MoE model only uses about 8 of its hundreds of experts per token, so <strong>can we keep only the experts that matter in fast memory, put the rest somewhere cheap, and still get fast, accurate answers?</strong></p>
+<figure aria-label="Diagram of memory tiers holding model experts">
+  <div class="ladhd"><span id="ladw">Word 1</span><button type="button" id="ladp" class="ladbtn" aria-pressed="false">Pause</button></div>
+  <div class="lad" id="lad"></div>
+  <div class="lglg"><span><i class="g"></i>computed on the GPU</span><span><i class="c"></i>computed by the CPU, where it sits</span><span><i class="f"></i>read from SSD, then computed</span><span><i class="s"></i>weak pick, skipped</span></div>
+  <div class="ladmsg" id="ladm" aria-live="polite"></div>
+  <figcaption><b>Figure:</b> Each square is one expert. For every word the router picks 8; the animation shows where each pick lives and what happens to it. Busy experts sit on the GPU, the rest are computed in place by the CPU next to them, and a weak pick stuck on the SSD is skipped.</figcaption>
+</figure>
+
+<h2>Four case studies</h2>
+<ul class="cl">
+  <li><strong>GLM-5.3-Flash on one DGX Spark</strong> · 175 GB on 128 GB · <b class="xb">1.4×</b></li>
+  <li><strong>DeepSeek-V4-Pro on two RTX PRO 6000 Max-Q</strong> · 852 GB on 448 GB · <b class="xb">1.9×</b></li>
+  <li><strong>gpt-oss-120b on an RTX 2080</strong> · 63 GB on 20 GB · <b class="xb">3.2×</b></li>
+  <li><strong>Kimi K3 on a MacBook Air</strong> <span class="tag p">planned</span> · 1.56 TB on 32 GB · <b class="xb">49×</b></li>
+</ul>
+
+<h2>How we score</h2>
+<p>We score each trick by speed and accuracy. A trick is kept only if it raises tok/s without pushing KL past the release limit.</p>
+<div class="eq2"><div><div class="eqh">1 · Speed</div><div class="eq">tok/s ≈ <span class="fr"><span>memory bandwidth</span><span>bytes read per token</span></span></div><div class="eqw">Decode is memory-bound. Higher is better.</div></div><div><div class="eqh">2 · Accuracy (KL)</div><div class="eq">KL = Σ<sub>words</sub> P<sub>original model</sub> × log<span style="font-size:1.25em">(</span><span class="fr"><span>P<sub>original model</sub></span><span>P<sub>ours</sub></span></span><span style="font-size:1.25em">)</span></div><div class="eqw">Gap from the original model. 0 = identical.</div></div></div>
+
+<h2>The four levers</h2>
+<h3 class="lvh">1. Where to run what?</h3>
+<ul class="cl">
+  <li><strong>Tiering:</strong> keep the busiest experts (~115 of 288 per layer) in GPU memory, the rest in RAM.<sup><a href="#ref-1">[1]</a></sup><sup><a href="#ref-2">[2]</a></sup></li>
+  <li><strong>Compute where the data lives:</strong> the CPU runs RAM-resident experts and returns kilobytes, not megabytes; a balance rule splits work so GPU and CPU finish together.<sup><a href="#ref-3">[3]</a></sup><sup><a href="#ref-4">[4]</a></sup></li>
+  <li><strong>Direct I/O:</strong> 58% of CPU time was a page-cache lock. Bypassing it took DeepSeek-V4-Pro from 1.29 → 3.26 tok/s (llama.cpp #33490).</li>
+</ul>
+<h3 class="lvh">2. How small to store it?</h3>
+<div class="eq">T<sub>step</sub> = T<sub>attention</sub> + max(T<sub>GPU experts</sub>, T<sub>CPU experts</sub>)</div>
+<ul class="cl">
+  <li><strong>Shrink the critical path:</strong> 4-bit attention saved 12–13 ms on every step (27.3 → 31.3 tok/s with shared expert &amp; dense layers).</li>
+  <li><strong>Not the idle lane:</strong> 3.5-bit EXL3 GPU experts cut that lane 40% but the step only 3.8%, because the CPU lane sets the pace.<sup><a href="#ref-5">[5]</a></sup></li>
+</ul>
+<h3 class="lvh">3. Which experts to compute?</h3>
+<div class="eq">y ≈ Σ<sub>kept</sub> g<sub>i</sub> · E<sub>i</sub>(x) + Σ<sub>skipped</sub> g<sub>i</sub> · μ<sub>i</sub></div>
+<ul class="cl">
+  <li><strong>Skip weak, far picks:</strong> low gate weight <em>and</em> on a slow tier.<sup><a href="#ref-6">[6]</a></sup> Filling the gap with the expert's average output μ<sub>i</sub> recovers 34% of the loss on GLM, none on Qwen, so it is tested per model.</li>
+  <li><strong>Experts in pairs:</strong> a co-selection eviction rule (keep experts the next 4 tokens will likely need) cuts bytes 13–16% and GPU waiting 21–22% on 3 of 6 models vs SGLang's design, in trace replay.<sup><a href="#ref-8">[8]</a></sup></li>
+</ul>
+<h3 class="lvh">4. When to compute it?</h3>
+<ul class="cl">
+  <li><strong>Late experts:</strong> compute the 4th–5th picks one layer late on the CPU: +7.6%.</li>
+  <li><strong>Speculative decoding</strong><sup><a href="#ref-9">[9]</a></sup><strong>:</strong> 4 drafted positions share experts (23.3 of 32), so it stays ≈ 8 experts per accepted token.</li>
+</ul>
+
+<h2>The correctness gate</h2>
+<p>Every setting passes a 4-stage gate (repeatability → quick → full 41,943-token KL → behaviour). Tested by fault injection: it caught <strong>17 of 24</strong> deliberate faults with <strong>0 of 8</strong> false alarms. It rejected the fastest setting (44.1 tok/s, KL 0.0996, within noise of the 0.10 limit), so 38.9 tok/s ships.</p>
+
+<h2>Results</h2>
+<ul class="cl">
+  <li><strong>4.5× faster:</strong> GLM-5.3-Flash 6.5 → 29.4 tok/s on one $4,000 DGX Spark plus a workstation, with KL 0.036 (better than a two-GPU server's 0.042).</li>
+  <li><strong>1.6T on two RTX PRO 6000 Max-Q:</strong> DeepSeek-V4-Pro at 5.2 tok/s lossless, 8.8 with gated shortcuts.</li>
+</ul>
+<figure class="mini mch"><div class="mt">Decode speed for one user, tokens per second</div><div class="mg"><div class="mgt"><b>GLM-5.3-Flash (320B)</b><span>1 DGX Spark + a workstation CPU</span></div><div class="mr"><span class="ml">Stock</span><div class="mtk"><div class="bb st" style="width:62.4%"></div></div><span class="mv"><b>27.5</b> · KL 0.239</span></div><div class="mr"><span class="ml">All experts</span><div class="mtk"><div class="bb ae" style="width:66.7%"></div></div><span class="mv"><b>29.4</b> · KL 0.036</span></div><div class="mr"><span class="ml">Fewer experts</span><div class="mtk"><div class="bb fe" style="width:100.0%"></div></div><span class="mv"><b>44.1</b> · KL 0.0996</span></div></div><div class="mg"><div class="mgt"><b>DeepSeek-V4-Pro (1.6T)</b><span>2 RTX PRO 6000 GPUs + 256 GB RAM + SSDs</span></div><div class="mr"><span class="ml">Stock</span><div class="mtk"><div class="bb st" style="width:12.5%"></div></div><span class="mv"><b>1.1</b> · reference</span></div><div class="mr"><span class="ml">All experts</span><div class="mtk"><div class="bb ae" style="width:59.1%"></div></div><span class="mv"><b>5.2</b> · KL 0</span></div><div class="mr"><span class="ml">Fewer experts</span><div class="mtk"><div class="bb fe" style="width:100.0%"></div></div><span class="mv"><b>8.8</b> · KL 0.023</span></div></div><div class="mg"><div class="mgt"><b>Qwen3-30B-A3B</b><span>RTX 2080 (8 GB) + 12 GB of RAM</span></div><div class="mr"><span class="ml">Stock</span><div class="mtk"><div class="bb st" style="width:43.3%"></div></div><span class="mv"><b>30.6</b> · KL 0.035</span></div><div class="mr"><span class="ml">All experts</span><div class="mtk"><div class="bb ae" style="width:52.0%"></div></div><span class="mv"><b>36.7</b> · KL 0.035</span></div><div class="mr"><span class="ml">Fewer experts</span><div class="mtk"><div class="bb fe" style="width:100.0%"></div></div><span class="mv"><b>70.6</b> · KL 0.147</span></div></div><div class="mg"><div class="mgt"><b>gpt-oss-120b</b><span>same RTX 2080 machine</span></div><div class="mr"><span class="ml">Stock</span><div class="mtk"><div class="bb st" style="width:47.7%"></div></div><span class="mv"><b>1.78</b> · reference</span></div><div class="mr"><span class="ml">All experts</span><div class="mtk"></div><span class="mv">no faster setting</span></div><div class="mr"><span class="ml">Fewer experts</span><div class="mtk"><div class="bb fe" style="width:100.0%"></div></div><span class="mv"><b>3.73</b> · KL 0.947*</span></div></div><figcaption><b>Figure:</b> The same tricks on four model and machine pairs. Bars are scaled within each model. "All experts" computes every pick (nothing skipped); "Fewer experts" uses the gated shortcuts. KL is the quality drift from each model's reference (lower is better). *gpt-oss KL is measured against its own stock output and inflated on raw text.</figcaption></figure>
+
+<h2>Upstream PRs</h2>
+<ul class="prs" id="prs1"></ul>
+<ul class="prs" id="prs2"></ul>
+
+<h2>About me</h2>
+<p>Data scientist at Meta in Monetization, running Ads Revenue experiments. Same rule here: a speed-up counts only once a calibrated test shows the answers did not get worse. · <a href="https://github.com/whitebadlabs/HeteroFlash/blob/main/paper/heteroflash.pdf">Technical report</a> · <a href="https://github.com/whitebadlabs/HeteroFlash">GitHub</a> · <a href="https://huggingface.co/whitebadlabs">Hugging Face</a> · <a href="/">Home</a></p>
+
+<h2>References</h2>
+<ol class="refs"><li id="ref-1"><a href="https://arxiv.org/abs/2312.17238">Fast Inference of Mixture-of-Experts Language Models with Offloading</a></li><li id="ref-2"><a href="https://www.lmsys.org/blog/2026-12-02-paged-experts/">Paged Experts in SGLang (LMSYS blog, 2026)</a></li><li id="ref-3"><a href="https://arxiv.org/abs/2402.07033">Fiddler: CPU-GPU orchestration for MoE models</a></li><li id="ref-4"><a href="https://github.com/kvcache-ai/ktransformers">KTransformers</a></li><li id="ref-5"><a href="https://github.com/turboderp-org/exllamav3">ExLlamaV3 (EXL3 format)</a></li><li id="ref-6"><a href="https://arxiv.org/abs/2411.08982">Lynx: dynamic expert reduction for MoE inference</a></li><li id="ref-7"><a href="https://arxiv.org/abs/2411.01433">HOBBIT: mixed-precision expert offloading</a></li><li id="ref-8"><a href="https://arxiv.org/abs/2510.05497">Patterns behind Chaos (ISCA 2026)</a></li><li id="ref-9"><a href="https://arxiv.org/abs/2211.17192">Fast Inference from Transformers via Speculative Decoding</a></li></ol>
+</main>
+<script>
+{
+  const rungs=[["GPU memory","fastest, smallest",24],["RAM + its CPU","big, slower; the CPU computes here",48],["SSD","huge, slowest",72]];
+  const lad=document.getElementById('lad');
+  lad.innerHTML=rungs.map(([n,s,c],r)=>`<div class="rung"><div><b>${n}</b><small>${s}</small></div><div class="tiles" data-r="${r}">${Array.from({length:c},()=>'<i></i>').join('')}</div></div>`).join('');
+  const T=[...lad.querySelectorAll('.tiles')].map(t=>[...t.children]);
+  const words=["The","cat","sat","on","the","warm","mat","today"];
+  const rnd=n=>Math.floor(Math.random()*n);
+  const pick=(r,k,used)=>{const out=[];while(out.length<k){const x=rnd(T[r].length);const key=r+':'+x;if(!used.has(key)){used.add(key);out.push(x)}}return out};
+  let w=0,timer=null,paused=false;
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function step(){
+    T.flat().forEach(t=>t.className='');
+    const nG=4+rnd(3), nS=rnd(3)>0?1+rnd(2):0, nC=8-nG-nS, used=new Set();
+    const g=pick(0,nG,used), c=pick(1,nC,used), sd=pick(2,nS,used);
+    g.forEach(x=>T[0][x].className='g'); c.forEach(x=>T[1][x].className='c');
+    let fetched=0,skipped=0;
+    sd.forEach((x,k)=>{
+      const el=T[2][x];
+      if(k===0&&nS===2||nS===1&&rnd(2)){ el.className='f'; fetched++;
+        if(!reduce){const a=el.getBoundingClientRect(),dst=T[1][rnd(48)].getBoundingClientRect(),f=document.createElement('i');f.className='fly';f.style.left=a.left+'px';f.style.top=a.top+'px';document.body.appendChild(f);
+          requestAnimationFrame(()=>requestAnimationFrame(()=>{f.style.transform=`translate(${dst.left-a.left}px,${dst.top-a.top}px)`}));setTimeout(()=>{f.style.opacity=0;setTimeout(()=>f.remove(),300)},800)}
+      } else { el.className='s'; skipped++; }
+    });
+    document.getElementById('ladw').textContent=`Word ${w+1}: “${words[w%words.length]}”`;
+    document.getElementById('ladm').textContent=`8 picks: ${nG} on the GPU, ${nC} computed by the CPU in RAM`+(fetched?`, ${fetched} read from SSD`:'')+(skipped?`, ${skipped} weak pick skipped`:'')+'.';
+    w++;
+  }
+  step();
+  const run=()=>{timer=setInterval(()=>{if(!document.hidden)step()},2200)};
+  const btn=document.getElementById('ladp');
+  btn.onclick=()=>{paused=!paused;btn.textContent=paused?'Play':'Pause';btn.setAttribute('aria-pressed',paused);paused?clearInterval(timer):run()};
+  if(reduce){paused=true;btn.textContent='Next word';btn.onclick=step}else run();
+  if(document.getElementById('tfpool')){
+    const N=48, KG=19, pool=document.getElementById('tfpool'), gpu=document.getElementById('tfgpu'), ram=document.getElementById('tfram'), st=document.getElementById('tfs'), msg=document.getElementById('tfm');
+    const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let tiles=[], pop=[], cnt=[], timers=[];
+    const later=(f,ms)=>timers.push(setTimeout(f,ms));
+    const ev=(f,ms)=>{const id=setInterval(f,ms);timers.push(id);return id};
+    const sample=()=>{const tot=pop.reduce((a,b)=>a+b,0);const out=new Set();while(out.size<8){let r=Math.random()*tot;for(let i=0;i<N;i++){r-=pop[i];if(r<=0){out.add(i);break}}}return [...out]};
+    const shade=i=>{const m=Math.max(...cnt)||1;tiles[i].style.background=`color-mix(in srgb, var(--acc) ${Math.round(15+85*cnt[i]/m)}%, var(--tile))`};
+    function start(){
+      timers.forEach(t=>{clearTimeout(t);clearInterval(t)});timers=[];
+      pool.innerHTML='';gpu.innerHTML='';ram.innerHTML='';
+      const ord=[...Array(N).keys()].sort(()=>Math.random()-.5);
+      pop=Array.from({length:N},(_,i)=>1/Math.pow(ord[i]+1,0.9));cnt=Array(N).fill(0);
+      tiles=Array.from({length:N},()=>{const t=document.createElement('i');pool.appendChild(t);return t});
+      st.textContent='Step 1: count how often each expert is picked';msg.textContent='';
+      let words=0;
+      const c=ev(()=>{sample().forEach(i=>{cnt[i]++});tiles.forEach((_,i)=>shade(i));words++;msg.textContent=`${words*8} picks counted on practice text`;
+        if(words>=(reduce?40:30)){clearInterval(c);later(sort,600)}}, reduce?0:90);
+    }
+    function sort(){
+      st.textContent='Step 2: move the busiest experts into GPU memory';
+      const rank=[...Array(N).keys()].sort((a,b)=>cnt[b]-cnt[a]);
+      const first=tiles.map(t=>t.getBoundingClientRect());
+      rank.forEach((i,k)=>(k<KG?gpu:ram).appendChild(tiles[i]));
+      if(!reduce){tiles.forEach((t,i)=>{const a=first[i],b=t.getBoundingClientRect();t.style.transition='none';t.style.transform=`translate(${a.left-b.left}px,${a.top-b.top}px)`});
+        requestAnimationFrame(()=>requestAnimationFrame(()=>tiles.forEach((t,i)=>{t.style.transition=`transform .9s cubic-bezier(.4,.1,.2,1) ${i%12*25}ms`;t.style.transform=''})));}
+      msg.textContent=`${KG} of ${N} squares (~115 of 288 experts) now live on the GPU.`;
+      const inG=new Set(rank.slice(0,KG));
+      later(()=>{st.textContent='Step 3: new words — where do their 8 picks land?';let tot=0,hit=0,w=0;
+        const r=ev(()=>{tiles.forEach(t=>t.classList.remove('hit'));const s=sample();s.forEach(i=>{tiles[i].classList.add('hit');tot++;if(inG.has(i))hit++});w++;
+          msg.textContent=`Word ${w}: ${s.filter(i=>inG.has(i)).length} of 8 picks already on the GPU (running total ${Math.round(100*hit/tot)}%).`;
+          if(w>=12){clearInterval(r);if(!reduce)later(start,2500)}},1100)},1400);
+    }
+    document.getElementById('tfr').onclick=start;
+    start();
+  }
+  if(document.getElementById('cpc')){
+    const S={base:[30,30,40],attn:[18,30,40],exl3:[30,18,37.3]};
+    const M={base:"Before: attention 30, then GPU experts (30) and CPU experts (40) run side by side. The step ends when the CPU lane is done.",
+      attn:"4-bit attention: the first block shrinks and everything after it starts sooner, so the finish line moves left. This is on the critical path.",
+      exl3:"3.5-bit GPU experts: the GPU bar is 40% shorter, but the step still waits for the CPU lane, so the finish line barely moves (measured: 3.8% faster)."};
+    const max=72, chart=document.getElementById('cpc');
+    function show(k){
+      const [a,g,c]=S[k], end=a+Math.max(g,c), w=x=>(x/max*100)+'%';
+      document.getElementById('cpA').style.width=w(a);document.getElementById('cpG').style.width=w(g);
+      document.getElementById('cpW').style.width=w(a);document.getElementById('cpC').style.width=w(c);
+      const lane=chart.querySelector('.cplane'),off=lane.offsetLeft;
+      document.getElementById('cpE').style.left=`calc(${off}px + ${end/max} * (100% - ${off}px))`;
+      document.getElementById('cpT').textContent=`step ends: ${end} units`;
+      document.getElementById('cpm').textContent=M[k];
+      chart.parentElement.querySelectorAll('.cpbtns button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));
+    }
+    document.querySelectorAll('.cpbtns button').forEach(b=>b.onclick=()=>show(b.dataset.k));
+    show('base');
+    if(!matchMedia('(prefers-reduced-motion: reduce)').matches){let n=0;const ks=['base','attn','base','exl3'];const id=setInterval(()=>{if(document.hidden)return;show(ks[++n%4])},7000);
+      document.querySelectorAll('.cpbtns button').forEach(b=>b.addEventListener('click',()=>clearInterval(id)))}
+  }
+  const G=[["Accurate, 29.4 tok/s",0.0356,1],["Released, 38.9 tok/s",0.073,1],["Fastest, 44.1 tok/s",0.0996,0]];
+  const sc=v=>(v/0.12*100).toFixed(1);
+  if(document.getElementById('gv'))document.getElementById('gv').innerHTML=G.map(([l,v,ok])=>`<div class="gr"><div>${l} <span class="${ok?'pass':'fail'}">${ok?'pass':'fail'}</span></div><div class="gt"><div class="bb${ok?' hi':''}" style="width:${sc(v)}%;${ok?'':'background:#c2362b'}"></div><div class="ln" style="left:${sc(0.0938)}%"></div><div class="ln d" style="left:${sc(0.10)}%"></div></div></div>`).join('')+`<div class="gr"><div></div><div style="font-size:12px;color:var(--mute)">KL, scale 0 to 0.12</div></div>`;
+  const row=([p,w,u,s])=>`<li><span><a href="${u}">${p}</a><span class="tag${s==='merged'?' m':''}">${s}</span></span><span class="w">${w}</span></li>`;
+  const prs1=[
+    ["llama.cpp #33490","Direct I/O SSD reads for offloaded experts: DeepSeek-V4-Pro 1.29 → 3.26 tok/s","https://github.com/ggml-org/llama.cpp/pull/33490","draft"],
+    ["SGLang #46520","Extending Paged Experts router-replay pre-copy to DeepSeek/GLM-style routers","https://github.com/sgl-project/sglang/issues/46520#issuecomment-7360155468","in progress"]
+  ];
+  const prs2=[
+    ["vLLM-Omni #10033","Skips wasted Code2Wav speech-synthesis work on text-only turns of JD's JoyAI real-time video-chat model","https://github.com/vllm-project/vllm-omni/pull/10033","merged"],
+    ["vLLM-Omni #11356","Setup guide for that voice-and-vision model on one workstation GPU","https://github.com/vllm-project/vllm-omni/pull/11356","merged"],
+    ["vLLM-Omni #11355","Text-to-speech model no longer crashes at startup on workstation GPUs","https://github.com/vllm-project/vllm-omni/pull/11355","in review"],
+    ["vLLM #71129","Faster small models on the DGX Spark: 7.77 \u2192 5.78 ms per token","https://github.com/vllm-project/vllm/pull/71129","in review"],
+    ["FlashInfer #10134","Fixed a GPU race condition that returned wrong results","https://github.com/flashinfer-ai/flashinfer/pull/10134","in review"],
+    ["SGLang #54201","Plus #54039 and #53954: three fixes for newer NVIDIA GPUs (wrong outputs, a crash, a missing speed setting)","https://github.com/sgl-project/sglang/pull/54201","in review"]
+  ];
+  document.getElementById('prs1').innerHTML=prs1.map(row).join('');
+  document.getElementById('prs2').innerHTML=prs2.map(row).join('');
+}
+</script>
+</body>
+</html>
