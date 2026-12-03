@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Large LLMs; Small Hardware</title>
 <link rel="canonical" href="https://carmenlok.com/blog/giant-models-small-machines/">
-<meta name="description" content="Carmen Lok on running 320B–1.6T mixture-of-experts models on hardware 1.4–49× too small.">
+<meta name="description" content="Carmen Lok on serving outrageously large mixture-of-experts models on the smallest hardware possible.">
 <meta name="author" content="Carmen Lok">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -204,10 +204,11 @@ footer{margin-top:44px;padding-top:14px;border-top:1px solid var(--rule);font-si
 </figure>
 
 <h2>Four case studies</h2>
+<p style="font-size:15px;color:var(--mute)">Model file size on the machine's GPU memory + RAM; × = how many times too big.</p>
 <ul class="cl">
   <li><strong>GLM-5.3-Flash on one DGX Spark</strong> · 175 GB on 128 GB · <b class="xb">1.4×</b></li>
   <li><strong>DeepSeek-V4-Pro on two RTX PRO 6000 Max-Q</strong> · 852 GB on 448 GB · <b class="xb">1.9×</b></li>
-  <li><strong>gpt-oss-120b on an RTX 2080</strong> · 63 GB on 20 GB · <b class="xb">3.2×</b></li>
+  <li><strong>gpt-oss-120b on an RTX 2080</strong> · 63 GB on 20 GB (8 GB VRAM + 12 GB RAM) · <b class="xb">3.2×</b></li>
   <li><strong>Kimi K3 on a MacBook Air</strong> <span class="tag p">planned</span> · 1.56 TB on 32 GB · <b class="xb">49×</b></li>
 </ul>
 
@@ -219,6 +220,8 @@ footer{margin-top:44px;padding-top:14px;border-top:1px solid var(--rule);font-si
 <h3 class="lvh">1. Where to run what?</h3>
 <ul class="cl">
   <li><strong>Tiering:</strong> keep the busiest experts (~115 of 288 per layer) in GPU memory, the rest in RAM.<sup><a href="#ref-1">[1]</a></sup><sup><a href="#ref-2">[2]</a></sup></li>
+  <li><strong>Fixed hot set vs paging:</strong> the hot set is chosen once and the workstation CPU (~250 GB/s) computes the rest next to its RAM. That wins here because the GPU is already busy and the link is 10 GbE. SGLang Paged Experts<sup><a href="#ref-2">[2]</a></sup> wins on one machine with an idle GPU, fast PCIe and a desktop CPU.</li>
+  <li><strong>Didn't help:</strong> next-layer prefetch made stalls worse; a per-request hot set gave only 0–2%.</li>
   <li><strong>Compute where the data lives:</strong> the CPU runs RAM-resident experts and returns kilobytes, not megabytes; a balance rule splits work so GPU and CPU finish together.<sup><a href="#ref-3">[3]</a></sup><sup><a href="#ref-4">[4]</a></sup></li>
   <li><strong>Direct I/O:</strong> 58% of CPU time was a page-cache lock. Bypassing it took DeepSeek-V4-Pro from 1.29 → 3.26 tok/s (llama.cpp #33490).</li>
 </ul>
@@ -232,7 +235,7 @@ footer{margin-top:44px;padding-top:14px;border-top:1px solid var(--rule);font-si
 <div class="eq">y ≈ Σ<sub>kept</sub> g<sub>i</sub> · E<sub>i</sub>(x) + Σ<sub>skipped</sub> g<sub>i</sub> · μ<sub>i</sub></div>
 <ul class="cl">
   <li><strong>Skip weak, far picks:</strong> low gate weight <em>and</em> on a slow tier.<sup><a href="#ref-6">[6]</a></sup> Filling the gap with the expert's average output μ<sub>i</sub> recovers 34% of the loss on GLM, none on Qwen, so it is tested per model.</li>
-  <li><strong>Experts in pairs:</strong> a co-selection eviction rule (keep experts the next 4 tokens will likely need) cuts bytes 13–16% and GPU waiting 21–22% on 3 of 6 models vs SGLang's design, in trace replay.<sup><a href="#ref-8">[8]</a></sup></li>
+  <li><strong>Experts in pairs (research, not in the runtime):</strong> a co-selection eviction rule for a Paged-Experts-style cache (keep experts the next 4 tokens will likely need) cut bytes 13–16% and waiting 21–22% vs LRU on 3 of 6 models, and failed on the other 3, including GLM-5.3-Flash. Simulated with an uncalibrated timing model; a real GPU A/B is running.<sup><a href="#ref-8">[8]</a></sup></li>
 </ul>
 <h3 class="lvh">4. When to compute it?</h3>
 <ul class="cl">
