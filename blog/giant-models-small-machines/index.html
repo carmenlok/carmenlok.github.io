@@ -235,7 +235,7 @@ footer{margin-top:44px;padding-top:14px;border-top:1px solid var(--rule);font-si
 <div class="eq">y ≈ Σ<sub>kept</sub> g<sub>i</sub> · E<sub>i</sub>(x) + Σ<sub>skipped</sub> g<sub>i</sub> · μ<sub>i</sub></div>
 <ul class="cl">
   <li><strong>Skip weak, far picks:</strong> low gate weight <em>and</em> on a slow tier.<sup><a href="#ref-6">[6]</a></sup> Filling the gap with the expert's average output μ<sub>i</sub> recovers 34% of the loss on GLM, none on Qwen, so it is tested per model.</li>
-  <li><strong>Experts in pairs (research, not in the runtime):</strong> a co-selection eviction rule for a Paged-Experts-style cache (keep experts the next 4 tokens will likely need) cut bytes 13–16% and waiting 21–22% vs LRU on 3 of 6 models, and failed on the other 3, including GLM-5.3-Flash. Simulated with an uncalibrated timing model; a real GPU A/B is running.<sup><a href="#ref-8">[8]</a></sup></li>
+  <li><strong>Experts in pairs (measured, not in the HeteroFlash runtime):</strong> a co-selection eviction rule for SGLang Paged Experts (keep the experts the next 4 tokens will likely need). On one RTX PRO 6000 Max-Q holding 25% of experts, vs LRU + pre-copy: <b>Qwen3-30B-A3B +5–7%</b> decode, 11% fewer bytes copied; <b>gpt-oss-120b +5–11%</b>, 13% fewer; DeepSeek-V2-Lite +4–7%. Lossless on Qwen3 and DeepSeek-V2-Lite (bit-identical outputs). Weak on GLM-5.3-Flash in simulation; GPU test running.<sup><a href="#ref-8">[8]</a></sup></li>
 </ul>
 <h3 class="lvh">4. When to compute it?</h3>
 <ul class="cl">
