@@ -3,7 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Giant Models, Small Machines</title>
+<title>Giant Models, Small Hardware</title>
+<link rel="canonical" href="https://carmenlok.com/blog/giant-models-small-machines/">
+<meta name="description" content="Carmen Lok on running 320B–1.6T mixture-of-experts models on hardware 1.4–49× too small.">
+<meta name="author" content="Carmen Lok">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Spectral:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -185,8 +188,8 @@ footer{margin-top:44px;padding-top:14px;border-top:1px solid var(--rule);font-si
 <body>
 <main>
 <header>
-  <h1>Giant AI models on machines too small for them</h1>
-  <p class="dek">Running 320B–1.6T-parameter mixture-of-experts (MoE) models on hardware 1.4–49× too small, without losing accuracy.</p>
+  <h1>Giant Models, Small Hardware</h1>
+  <p class="dek">Running 320B–1.6T mixture-of-experts models on hardware 1.4–49× too small, without losing accuracy.</p>
   <p class="by">Carmen Lok · December 2026</p>
 </header>
 
@@ -245,14 +248,12 @@ footer{margin-top:44px;padding-top:14px;border-top:1px solid var(--rule);font-si
   <li><strong>4.5× faster:</strong> GLM-5.3-Flash 6.5 → 29.4 tok/s on one $4,000 DGX Spark plus a workstation, with KL 0.036 (better than a two-GPU server's 0.042).</li>
   <li><strong>1.6T on two RTX PRO 6000 Max-Q:</strong> DeepSeek-V4-Pro at 5.2 tok/s lossless, 8.8 with gated shortcuts.</li>
 </ul>
-<figure class="mini mch"><div class="mt">Decode speed for one user, tokens per second</div><div class="mg"><div class="mgt"><b>GLM-5.3-Flash (320B)</b><span>1 DGX Spark + a workstation CPU</span></div><div class="mr"><span class="ml">Stock</span><div class="mtk"><div class="bb st" style="width:62.4%"></div></div><span class="mv"><b>27.5</b> · KL 0.239</span></div><div class="mr"><span class="ml">All experts</span><div class="mtk"><div class="bb ae" style="width:66.7%"></div></div><span class="mv"><b>29.4</b> · KL 0.036</span></div><div class="mr"><span class="ml">Fewer experts</span><div class="mtk"><div class="bb fe" style="width:100.0%"></div></div><span class="mv"><b>44.1</b> · KL 0.0996</span></div></div><div class="mg"><div class="mgt"><b>DeepSeek-V4-Pro (1.6T)</b><span>2 RTX PRO 6000 GPUs + 256 GB RAM + SSDs</span></div><div class="mr"><span class="ml">Stock</span><div class="mtk"><div class="bb st" style="width:12.5%"></div></div><span class="mv"><b>1.1</b> · reference</span></div><div class="mr"><span class="ml">All experts</span><div class="mtk"><div class="bb ae" style="width:59.1%"></div></div><span class="mv"><b>5.2</b> · KL 0</span></div><div class="mr"><span class="ml">Fewer experts</span><div class="mtk"><div class="bb fe" style="width:100.0%"></div></div><span class="mv"><b>8.8</b> · KL 0.023</span></div></div><div class="mg"><div class="mgt"><b>Qwen3-30B-A3B</b><span>RTX 2080 (8 GB) + 12 GB of RAM</span></div><div class="mr"><span class="ml">Stock</span><div class="mtk"><div class="bb st" style="width:43.3%"></div></div><span class="mv"><b>30.6</b> · KL 0.035</span></div><div class="mr"><span class="ml">All experts</span><div class="mtk"><div class="bb ae" style="width:52.0%"></div></div><span class="mv"><b>36.7</b> · KL 0.035</span></div><div class="mr"><span class="ml">Fewer experts</span><div class="mtk"><div class="bb fe" style="width:100.0%"></div></div><span class="mv"><b>70.6</b> · KL 0.147</span></div></div><div class="mg"><div class="mgt"><b>gpt-oss-120b</b><span>same RTX 2080 machine</span></div><div class="mr"><span class="ml">Stock</span><div class="mtk"><div class="bb st" style="width:47.7%"></div></div><span class="mv"><b>1.78</b> · reference</span></div><div class="mr"><span class="ml">All experts</span><div class="mtk"></div><span class="mv">no faster setting</span></div><div class="mr"><span class="ml">Fewer experts</span><div class="mtk"><div class="bb fe" style="width:100.0%"></div></div><span class="mv"><b>3.73</b> · KL 0.947*</span></div></div><figcaption><b>Figure:</b> The same tricks on four model and machine pairs. Bars are scaled within each model. "All experts" computes every pick (nothing skipped); "Fewer experts" uses the gated shortcuts. KL is the quality drift from each model's reference (lower is better). *gpt-oss KL is measured against its own stock output and inflated on raw text.</figcaption></figure>
 
-<h2>Upstream PRs</h2>
-<ul class="prs" id="prs1"></ul>
-<ul class="prs" id="prs2"></ul>
 
-<h2>About me</h2>
-<p>Data scientist at Meta in Monetization, running Ads Revenue experiments. Same rule here: a speed-up counts only once a calibrated test shows the answers did not get worse. · <a href="https://github.com/whitebadlabs/HeteroFlash/blob/main/paper/heteroflash.pdf">Technical report</a> · <a href="https://github.com/whitebadlabs/HeteroFlash">GitHub</a> · <a href="https://huggingface.co/whitebadlabs">Hugging Face</a> · <a href="/">Home</a></p>
+
+
+<h2>About</h2>
+<p>Data scientist at Meta in Monetization, running Ads Revenue experiments. Same rule here: a speed-up counts only once a calibrated test shows the answers did not get worse. · Upstream work: llama.cpp #33490, SGLang #46520 and 6 fixes in vLLM, vLLM-Omni, FlashInfer and SGLang (<a href="/">list</a>) · <a href="https://github.com/whitebadlabs/HeteroFlash/blob/main/paper/heteroflash.pdf">Technical report</a> · <a href="https://github.com/whitebadlabs/HeteroFlash">GitHub</a> · <a href="https://huggingface.co/whitebadlabs">Hugging Face</a> · <a href="/">Home</a></p>
 
 <h2>References</h2>
 <ol class="refs"><li id="ref-1"><a href="https://arxiv.org/abs/2312.17238">Fast Inference of Mixture-of-Experts Language Models with Offloading</a></li><li id="ref-2"><a href="https://www.lmsys.org/blog/2026-12-02-paged-experts/">Paged Experts in SGLang (LMSYS blog, 2026)</a></li><li id="ref-3"><a href="https://arxiv.org/abs/2402.07033">Fiddler: CPU-GPU orchestration for MoE models</a></li><li id="ref-4"><a href="https://github.com/kvcache-ai/ktransformers">KTransformers</a></li><li id="ref-5"><a href="https://github.com/turboderp-org/exllamav3">ExLlamaV3 (EXL3 format)</a></li><li id="ref-6"><a href="https://arxiv.org/abs/2411.08982">Lynx: dynamic expert reduction for MoE inference</a></li><li id="ref-7"><a href="https://arxiv.org/abs/2411.01433">HOBBIT: mixed-precision expert offloading</a></li><li id="ref-8"><a href="https://arxiv.org/abs/2510.05497">Patterns behind Chaos (ISCA 2026)</a></li><li id="ref-9"><a href="https://arxiv.org/abs/2211.17192">Fast Inference from Transformers via Speculative Decoding</a></li></ol>
@@ -363,8 +364,8 @@ footer{margin-top:44px;padding-top:14px;border-top:1px solid var(--rule);font-si
     ["FlashInfer #10134","Fixed a GPU race condition that returned wrong results","https://github.com/flashinfer-ai/flashinfer/pull/10134","in review"],
     ["SGLang #54201","Plus #54039 and #53954: three fixes for newer NVIDIA GPUs (wrong outputs, a crash, a missing speed setting)","https://github.com/sgl-project/sglang/pull/54201","in review"]
   ];
-  document.getElementById('prs1').innerHTML=prs1.map(row).join('');
-  document.getElementById('prs2').innerHTML=prs2.map(row).join('');
+  if(document.getElementById('prs1'))document.getElementById('prs1').innerHTML=prs1.map(row).join('');
+  if(document.getElementById('prs2'))document.getElementById('prs2').innerHTML=prs2.map(row).join('');
 }
 </script>
 </body>
