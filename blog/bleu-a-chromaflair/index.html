@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The journey of Bleu à Chromaflair</title>
+<link rel="canonical" href="https://carmenlok.com/blog/bleu-a-chromaflair/">
+<meta name="description" content="Carmen Lok on chasing a blue-shift-gold Chromaflair finish for a 718 Spyder: why colour PPF fails, how thin-film interference works, and Hyper Blue Metallic.">
+<meta name="author" content="Carmen Lok">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,600;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1018);--ink:light-dark(#14161c,#e8edf4);--mute:light-dark(#5b6372,#9aa6b8);--rule:light-dark(#e3e7ee,#233042);--acc:light-dark(#0a62c9,#5fb3ff);--gold:light-dark(#a8781d,#e0b65a);--panel:light-dark(#f4f7fb,#111a27)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 Inter,system-ui,sans-serif;overflow-x:clip}
+main{max-width:760px;margin:0 auto;padding:clamp(28px,5vw,64px) max(5vw,16px) 56px}
+.back{font-size:14px;margin:0 0 28px}
+h1,h2,h3{font-family:Spectral,Georgia,serif;font-weight:600;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,5.4vw,50px);line-height:1.12;letter-spacing:-.01em;padding-bottom:.06em;background:linear-gradient(105deg,#003a96 0%,#0062d6 22%,#1a8cff 36%,#7cc4ff 43%,#f6dc8c 48%,#d9a23a 52%,#a8781d 55%,#1a8cff 63%,#0062d6 78%,#003a96 100%);background-size:300% 100%;background-position:100% 0;-webkit-background-clip:text;background-clip:text;color:transparent;animation:flair 7s ease-in-out infinite alternate}
+@keyframes flair{from{background-position:100% 0}to{background-position:0 0}}
+@media (prefers-reduced-motion:reduce){h1{animation:none;background-position:50% 0}}
+h2{font-size:25px;line-height:1.2;margin:44px 0 10px}
+h3{font-size:20px;line-height:1.25;margin:32px 0 8px}
+.dek{font-family:Spectral,Georgia,serif;font-size:21px;line-height:1.45;color:var(--mute);margin:16px 0 0}
+.by{font-size:14px;color:var(--mute);margin:18px 0 0}
+p{margin:12px 0} ul{padding-left:1.2em} li{margin:4px 0}
+a{color:var(--acc);text-underline-offset:3px;overflow-wrap:anywhere}
+figure.ph{margin:24px 0;display:grid;gap:10px}
+figure.ph img{width:100%;height:auto;border-radius:10px;display:block;background:var(--panel)}
+figcaption{font-size:14px;color:var(--mute);margin-top:2px}
+.apx{margin-top:64px;padding-top:24px;border-top:1px solid var(--rule)}
+.apx h2{margin-top:0}
+.apx-sub{color:var(--mute)}
+footer{margin-top:56px;font-size:14px;color:var(--mute)}
+</style>
+</head>
+<body>
+<main>
+<p class="back"><a href="/">← Carmen Lok</a></p>
+<h1>The journey of Bleu à Chromaflair</h1>
+<p class="dek">Chasing a blue that shifts to gold on a 718 Spyder, without a $120k paint option.</p>
+<p class="by">Carmen Lok · December 2026</p>
+<p>I always wanted a "Blue-Shift-Gold" Chromaflair finish for my 718 Spyder. I think it's both premium and cool. Chromaflair is a special paint that changes color depending on how you look at it. It can look green/blue/black from one side, and gold/purple/red from another.</p>
+<p>Porsche offers an ultra-exclusive ChromaFlair paint option, but the price tag is like $120k+, prohibitive for my humble 718 Spyder 🙂. The other problem is that no existing Paint to Sample (PTS) color provides that specific combination of a rich, saturated blue base with a distinct gold shifting highlight.</p>
+<figure class="ph"><img src="img/00.jpg" width="1400" height="1049" loading="lazy" alt=""><img src="img/01.jpg" width="1050" height="1400" loading="lazy" alt=""><figcaption>The Python Green Chromaflair &amp; Urban Bamboo Chromaflair paint that costs $$$$$$</figcaption></figure>
+<figure class="ph"><img src="img/02.jpg" width="1400" height="788" loading="lazy" alt=""><figcaption>My Dream: Marsien Glacier Blue on a limited edition off-roading supercar that looks cute 🙂</figcaption></figure>
+<h2>Why Colored PPF Won't Work</h2>
+<p>The journey began when I tried to find a colored PPF instead of a custom paint job. Because PPF is reversible, it offers great protection against rock chips and light scratches. However, I simply could not find a good PPF source with a saturated, blue-to-gold shift effect.</p>
+<figure class="ph"><img src="img/03.jpg" width="1400" height="971" loading="lazy" alt=""><figcaption>DYNOshift-green is exactly the chromaflair I want. Sad that it's not Blue shift gold 🙁</figcaption></figure>
+<p>Color-shift PPF is translucent, not opaque. The “shift gold” effect is a thin-film interference coating, not a solid pigment laid over an opaque white. So the color we see is the film’s reflected color combined with whatever bounces back off the base paint underneath.</p>
+<p>Also, gold and blue sit roughly opposite each other on the spectrum, and that’s where the purple comes from with any Blue Shift XXX Colored PPF. It's achieved by</p>
+<ul><li>A film tuned to reflect gold (~580 nm, yellow-orange) by physical necessity transmits the complementary band, which is in the blue-violet range.</li><li>Over a black base, that transmitted light gets absorbed and you see clean, saturated gold.</li><li>Over a dark blue base, the base reflects the blue-violet back up through the film while absorbing the warm wavelengths the gold reflection depends on.</li></ul>
+<figure class="ph"><img src="img/04.jpg" width="1400" height="788" loading="lazy" alt=""><figcaption><a href="https://www.stek-usa.com/fashion-film/dynotanzanite/">Stek's DYNOtanzanite PPF</a></figcaption></figure>
+<p>There are vinyl options but they look ugly and cheap. So I have no choice but to go for a custom paint job.</p>
+<figure class="ph"><img src="img/05.jpg" width="1389" height="1400" loading="lazy" alt=""><figcaption>That is when we start the journey of finding the right Blue and Pigment to "Shift Gold"</figcaption></figure>
+<h2>What is a ChromaFlair?</h2>
+<p>To understand "ChromaFlair," we must look past traditional paint toward the science of optics. Unlike standard automotive finishes, ChromaFlair is a light manipulating technology rather than a simple pigment. Its signature "shift" effect occurs as the color appears to transform depending on the viewer's position, creating a dynamic visual experience where the surface seems to move and change shades as light hits it from different angles. The effect is particularly striking because the color transforms dynamically as you walk around the car, revealing different shades from every angle.</p>
+<p>Normal automotive paint gets its color because pigments absorb some wavelengths of visible light and reflect others.</p>
+<ul><li>E.g. South Sea Blue Metallic contains blue pigments and aluminum flakes. The blue pigments determine the hue, while the aluminum flakes create the metallic sparkle by reflecting light</li></ul>
+<figure class="ph"><img src="img/06.jpg" width="1123" height="1400" loading="lazy" alt=""><figcaption><a href="https://www.facebook.com/photo/?fbid=860317716093363&amp;set=pcb.860317806093354">South Sea Blue Metallic Spyder RS</a> (I LOVE THIS CAR 😢TO BAD ROOF IS TERRIBLE TO PUT ON)</figcaption></figure>
+<p>Chromaflair, however, works through thin-film interference, the same physical phenomenon responsible for soap bubbles, oil slicks on water, butterfly wings, peacock feathers, or morpho butterflies.</p>
+<figure class="ph"><img src="img/07.jpg" width="1400" height="1050" loading="lazy" alt=""><figcaption>Man-made color shifting pigment (ChromaFlair) inspired by the natural structural coloration found in nature like peacock feathers</figcaption></figure>
+<p>Instead of absorbing light, these pigments are engineered with dozens to hundreds of extremely thin layers, each only tens to hundreds of nanometers thick. When white light strikes the particle, some light reflects off the outer surface while some passes through and reflects off deeper layers.</p>
+<h3>By why does the colour "Shift"?</h3>
+<p>The shift happens because of geometry. At straight on 90 degree angle, the light travels the shortest path through the layer, resulting in one specific color (e.g. Green). At a shallow angle from the side, the light travels a longer, diagonal path through the dielectric layer. This change in distance "shifts" the phase of the light waves, stretching them out, and cause a difference color to be amplified (e.g. Purple). (<a href="https://www.scalemodeller.com.au/blogs/from-the-desk-sms/how-do-colour-shifts-work">source</a>)</p>
+<figure class="ph"><img src="img/08.jpg" width="942" height="890" loading="lazy" alt=""><figcaption>The Thin-Film Interference (<a href="https://cdn.shopify.com/s/files/1/0039/5565/4765/files/CS_1024x1024.png?v=1771582605">source</a>)</figcaption></figure>
+<p>These reflected waves interfere with one another. Depending on the viewing angle and the thickness of each layer, certain wavelengths reinforce each other while others cancel out. The result is a color that changes with viewing angle without actually changing pigment</p>
+<p>The original Chromaflair pigment developed by Flex Products (later JDSU and now Viavi) used tiny aluminum flakes coated with precisely engineered dielectric layers.</p>
+<ul><li>These coatings were vacuum deposited using sophisticated thin-film deposition equipment similar to what is used to manufacture optical filters, semiconductor wafers, or telescope mirrors.</li><li>Because the optical layer thickness must be controlled within a few nanometers, producing genuine Chromaflair is extremely difficult and expensive.</li><li>The same technology eventually became valuable for anti-counterfeiting on banknotes, passports, government IDs, military applications, and secure documents.</li><li>Viavi therefore tightly controls who can purchase genuine Chromaflair pigments, and many automotive shops simply cannot source them directly. This is why the famous colors like Ford Mystichrome, TVR Reflex Purple, Noble Chromaflair, and several limited-edition exotics are so uncommon today.</li></ul>
+<figure class="ph"><img src="img/09.jpg" width="1122" height="990" loading="lazy" alt=""></figure>
+<h2>The Blue I want: Hyper Blue Metallic</h2>
+<p>I came across Hyper Blue Metallic, a Mercedes paint, and I immediately fell in love with the cyan blue and metallic flakes. It has a deep blue color, and catches the eye, reflecting light in a way that makes the car shimmer, even at a standstill.</p>
+<figure class="ph"><img src="img/10.jpg" width="1080" height="760" loading="lazy" alt=""></figure>
+<p>Visually, I'd characterize the composition approximately as:</p>
+<ul><li>Base hue: extremely saturated medium/cyan-leaning blue</li><li>Undertone: slight cyan rather than violet</li><li>Metallic: very fine aluminum metallic, giving the bright silvery-blue highlight</li><li>Pearl: if present in a refinish formula, likely subtle; the OEM appearance isn't dominated by pearl</li><li>Effect pigment: apparently no strong interference/chromaflair pigment—the color movement mainly comes from metallic orientation and the blue pigment</li><li>Clear: high-gloss clearcoat</li></ul>
+<h2>What Do I Actually Want</h2>
+<p>My goal is actually much more difficult because I am asking for an optical enhancement rather than optical replacement.</p>
+<p>I want someone to look at the car in the shade and immediately identify it as Hyper Blue Metallic or some kind of saturated blue metallic. Only under strong directional sunlight should they notice that the highlights have a warm golden richness unlike any factory Porsche blue.</p>
+<p>That means the interference pigment must contribute only to the brightest reflections while leaving the midtones and shadows untouched.</p>
+<figure class="ph"><img src="img/11.jpg" width="1152" height="648" loading="lazy" alt=""></figure>
+<p>Achieving this requires selecting the correct interference pigment, choosing particles with the appropriate size and reflectivity, spraying an extremely transparent mid-coat with very low pigment loading, and then burying everything under a deep, high-solids clear coat.</p>
+<p>Most painters simply spray until they can see the effect in the booth, but that’s already too much. The finished car should almost disappoint them indoors because the effect appears nearly invisible. It only comes alive outdoors under natural sunlight.</p>
+<h2>The Concept: Mercedes Hyper Blue 888 + tiny warm-gold travel</h2>
+<p>Illustrative Coating Composition (Exact OEM Formula TBD)</p>
+<figure class="ph"><img src="img/12.jpg" width="1400" height="1120" loading="lazy" alt=""></figure>
+
+<section class="apx" id="appendix">
+<h2>Appendix: Hyper Blue Metallic research</h2>
+<p class="apx-sub">Mercedes MANUFAKTUR Hyper Blue Metallic (888): where the formula lives</p>
+<figure class="ph"><img src="img/13.jpg" width="1400" height="849" loading="lazy" alt=""></figure>
+<h3>[SOURCE 1] PPG PAINTMANAGER® XI Software Update v3.5.2210.21 - RADAR Formulas</h3>
+<ul><li>PPG Industries is a global supplier of paints, coating and specialty materials. It has directly developed OEM color/effect coating technology with Mercedes.</li><li>PPG confirms that Mercedes OEM code 888 HYPERBLAU has a formula in PaintManager XI for its Envirobase High Performance / Aquabase Plus waterborne systems. (source below)</li><li>PPG's own procedure says that after entering the OEM code, PaintManager XI provides the color formula number, variants and formula details. PPG also gives its Color Library number as 800-647-6050</li></ul>
+<figure class="ph"><img src="img/14.jpg" width="1108" height="1252" loading="lazy" alt=""><figcaption>Source: <a href="https://assets-eu-01.kc-usercontent.com/cce44467-0106-013b-6c0b-26132a361492/c995cdbf-82e7-472d-8af0-896e0da76d10/PPG-PaintManager-XI-Software-RADAR-Formula-List.pdf">Link</a></figcaption></figure>
+<p>PPG Distributors</p>
+<ul><li><a href="https://www.ppg.com/en-US/refinish/distributor-locator/20142/hayward%2520color%2520inc20142">Hayward Color Inc </a>: Hayward, 590 West Harder Road (510-783-9000)</li><li><a href="https://www.ppg.com/en-US/refinish/distributor-locator/19683/martin%2520auto%2520color%2520inc%2520%25231119683">Martin Auto Color Inc #11</a>: Burlingame, 1307 Rollins Road (650-348-3242)</li></ul>
+<ul><li>Distributor confirmed they have Envirobase Paint</li></ul>
+<figure class="ph"><img src="img/15.jpg" width="1264" height="1400" loading="lazy" alt=""></figure>
+<ul><li>ASK</li></ul>
+<p>Mercedes-Benz OEM 888 / 5888 HYPERBLAU<br>Paint system: Envirobase High Performance<br>Please provide the standard/prime mixing formula and all available variants, including:<br>* PPG formula number<br>* toner code<br>* toner name/description<br>* individual weight<br>* cumulative weight<br>* preferably normalized to a 1,000g mix<br>* groundcoat/sealer recommendation<br>* whether each toner is solid pigment, aluminum, mica, pearl or special-effect pigment<br>A screenshot or printout of the Formula Details screen in PaintManager XI is sufficient.</p>
+<h3>[SOURCE 2] Axalta/Standox</h3>
+<p>Standox is global automotive refinish paint brand from Axalta Coating Systems. It offers some compositions and formula of the Hyper Blue Metallic Coat</p>
+<p><a href="https://www.standox.com/za/en_ZA/colours/colour-tools/standowin-iq-software.html">The Standowin iQ</a></p>
+<figure class="ph"><img src="img/16.jpg" width="1400" height="1325" loading="lazy" alt=""><img src="img/17.jpg" width="1400" height="681" loading="lazy" alt=""></figure>
+<figure class="ph"><img src="img/18.jpg" width="1400" height="340" loading="lazy" alt=""></figure>
+<h3>[SOURCE 3] BASF/Glasurit [NOT USEFUL]</h3>
+<ul><li>Surventis (formerly BASF Coatings),  historically operated as a full “system supplier” inside the paint operation at the Mercedes' Rastatt factory.</li></ul>
+<figure class="ph"><img src="img/19.jpg" width="1400" height="1069" loading="lazy" alt=""><figcaption>Source: <a href="https://www.glasurit.com/data/sites/glasurit/files/2025-03/_COLOR%20FASHION%202024.pdf">https://www.glasurit.com/data/sites/glasurit/files/2025-03/_COLOR%20FASHION%202024.pdf</a></figcaption></figure>
+<h3>Other leads</h3>
+<ul><li>Peel clear</li><li>Patented Peelable Paint System</li><li>Peelclear PPF</li><li>Ngenco</li></ul>
+</section>
+<footer><a href="/">← carmenlok.com</a></footer>
+</main>
+</body>
+</html>

@@ -100,9 +100,25 @@
   a:hover { text-decoration-color: var(--link); }
   a:focus-visible { outline: 2px solid var(--link); outline-offset: 3px; border-radius: 4px; }
 
-  header { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; flex-wrap: nowrap; }
+  .page { position: relative; }
+  header { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; padding-top: 34px; margin-bottom: 20px; }
+  .me { width: 132px; height: 148px; border-radius: 14px; object-fit: cover; flex: none; background: var(--card); padding: 5px; border: 1px solid var(--rule); box-shadow: var(--shadow); }
+  .icons { position: absolute; top: 0; right: 0; display: flex; gap: 12px; }
+  .icons a { color: var(--faint); display: block; line-height: 0; }
+  .icons a:hover, .icons a:focus-visible { color: var(--ink); }
+  .icons svg { width: 17px; height: 17px; fill: currentColor; }
+  .about { margin-top: 22px; }
+  .hl { display: flex; flex-direction: column; gap: 18px; }
+  .hl .art { width: 190px; margin-left: -11px; }
+  .flair { background: linear-gradient(105deg,#003a96 0%,#0062d6 22%,#1a8cff 36%,#7cc4ff 43%,#f6dc8c 48%,#d9a23a 52%,#a8781d 55%,#1a8cff 63%,#0062d6 78%,#003a96 100%); background-size: 300% 100%; background-position: 100% 0; -webkit-background-clip: text; background-clip: text; color: transparent; text-decoration-color: #7cb8f0; font-weight: 600; animation: flair 7s ease-in-out infinite alternate; }
+  @keyframes flair { from { background-position: 100% 0; } to { background-position: 0 0; } }
+  @media (prefers-reduced-motion: reduce) { .flair { animation: none; background-position: 50% 0; } }
+  .wr { list-style: none; padding: 0; margin: 10px 0 0; }
+  .wr li { display: flex; gap: 14px; align-items: baseline; margin: 6px 0; }
+  .wr .k { width: 52px; flex: none; font-size: 13px; color: var(--faint); }
+  h3.sub { font-size: 15px; font-weight: 600; color: var(--muted); margin: 18px 0 6px; letter-spacing: .02em; }
   header > div { min-width: 0; }
-  @media (max-width: 600px) { header { flex-wrap: wrap; } }
+  @media (max-width: 600px) { header { flex-wrap: nowrap; } .me { width: 104px !important; height: 117px !important; } }
   h1 { font-size: 48px; line-height: 1; font-weight: 600; letter-spacing: -.02em; margin: 0; }
   @media (max-width: 600px) { h1 { font-size: 40px; } }
   .tag { margin: 12px 0 0; font-size: 17px; color: var(--muted); }
@@ -144,39 +160,40 @@
 </head>
 <body>
 <main class="page">
-  <header>
-    <div>
-      <h1 class="serif">Carmen Lok</h1>
-      <p class="tag"><mark>faster inference</mark> for serving and RL training</p>
-    </div>
-    <svg class="art" viewBox="0 0 170 62" role="img" aria-label="A 769-token prefill padded up to an 832-token CUDA graph, past the 512-token default on SM120">
-      <rect class="track" x="10" y="12" width="150" height="12" rx="4"/>
-      <rect class="req" x="10" y="12" width="112.6" height="12" rx="4"/>
-      <rect class="pad" x="122.6" y="12" width="9.3" height="12" rx="1.5"/>
-      <line class="tick" x1="28.8" y1="32" x2="28.8" y2="36"/><line class="tick" x1="47.5" y1="32" x2="47.5" y2="36"/><line class="tick" x1="66.2" y1="32" x2="66.2" y2="36"/><line class="tick" x1="85.0" y1="32" x2="85.0" y2="36"/><line class="tick" x1="94.4" y1="30" x2="94.4" y2="36"/><line class="tick" x1="103.8" y1="30" x2="103.8" y2="36"/><line class="tick" x1="113.1" y1="30" x2="113.1" y2="36"/><line class="tick" x1="122.5" y1="30" x2="122.5" y2="36"/><line class="tick on" x1="131.9" y1="30" x2="131.9" y2="36"/><line class="tick" x1="141.2" y1="30" x2="141.2" y2="36"/><line class="tick" x1="150.6" y1="30" x2="150.6" y2="36"/><line class="tick" x1="160.0" y1="30" x2="160.0" y2="36"/>
-      <line class="cut" x1="85.0" y1="6" x2="85.0" y2="40"/>
-      <text x="10" y="8">prompt</text>
-      <text class="cutl" x="85.0" y="50" text-anchor="middle">limit</text>
-      <text x="131.9" y="50" text-anchor="middle">padded</text>
-    </svg>
-  </header>
-
-  <nav class="links" aria-label="Links">
-    <a href="https://github.com/carmenlok">github</a>
-    <a href="https://www.linkedin.com/in/carmenlok">linkedin</a>
-    <a href="https://huggingface.co/whitebadlabs">huggingface</a>
+  <nav class="icons" aria-label="Links">
+    <a href="https://github.com/carmenlok" aria-label="GitHub" title="GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg></a>
+    <a href="https://www.linkedin.com/in/carmenlok" aria-label="LinkedIn" title="LinkedIn"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M0 1.15C0 .52.53 0 1.18 0h13.64C15.47 0 16 .52 16 1.15v13.7c0 .63-.53 1.15-1.18 1.15H1.18C.53 16 0 15.48 0 14.85zM4.94 13.4V6.17H2.54v7.23zM3.74 5.18c.84 0 1.36-.56 1.36-1.25-.02-.71-.52-1.25-1.34-1.25-.82 0-1.36.54-1.36 1.25 0 .69.52 1.25 1.33 1.25zm4.91 8.22V9.36c0-.22.02-.43.08-.59.17-.43.57-.88 1.23-.88.87 0 1.21.66 1.21 1.63v3.88h2.4V9.25c0-2.22-1.18-3.25-2.76-3.25-1.29 0-1.86.71-2.18 1.21v.03h-.02l.02-.03V6.17h-2.4c.03.68 0 7.23 0 7.23z"/></svg></a>
+    <a href="https://huggingface.co/whitebadlabs" aria-label="Hugging Face" title="Hugging Face"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="5.6" cy="6.4" r="1.1"/><circle cx="10.4" cy="6.4" r="1.1"/><path d="M4.6 9.3c.7 1.5 1.9 2.3 3.4 2.3s2.7-.8 3.4-2.3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></a>
   </nav>
 
-  <p class="about">I work on inference serving for open-weight models, mostly in <a href="https://github.com/vllm-project/vllm">vLLM</a>, <a href="https://github.com/sgl-project/sglang">SGLang</a>, <a href="https://github.com/vllm-project/vllm-omni">vLLM-Omni</a>, <a href="https://github.com/flashinfer-ai/flashinfer">FlashInfer</a> and <a href="https://github.com/ggml-org/llama.cpp">llama.cpp</a>, and on RL training for diffusion models. As a data scientist at Meta in ads monetization, I help teams measure and prove incremental revenue.</p>
+  <header>
+    <div class="hl">
+      <h1 class="serif">Carmen Lok</h1>
+      <svg class="art" viewBox="0 0 170 62" role="img" aria-label="A 769-token prefill padded up to an 832-token CUDA graph, past the 512-token default on SM120">
+        <rect class="track" x="10" y="12" width="150" height="12" rx="4"/>
+        <rect class="req" x="10" y="12" width="112.6" height="12" rx="4"/>
+        <rect class="pad" x="122.6" y="12" width="9.3" height="12" rx="1.5"/>
+        <line class="tick" x1="28.8" y1="32" x2="28.8" y2="36"/><line class="tick" x1="47.5" y1="32" x2="47.5" y2="36"/><line class="tick" x1="66.2" y1="32" x2="66.2" y2="36"/><line class="tick" x1="85.0" y1="32" x2="85.0" y2="36"/><line class="tick" x1="94.4" y1="30" x2="94.4" y2="36"/><line class="tick" x1="103.8" y1="30" x2="103.8" y2="36"/><line class="tick" x1="113.1" y1="30" x2="113.1" y2="36"/><line class="tick" x1="122.5" y1="30" x2="122.5" y2="36"/><line class="tick on" x1="131.9" y1="30" x2="131.9" y2="36"/><line class="tick" x1="141.2" y1="30" x2="141.2" y2="36"/><line class="tick" x1="150.6" y1="30" x2="150.6" y2="36"/><line class="tick" x1="160.0" y1="30" x2="160.0" y2="36"/>
+        <line class="cut" x1="85.0" y1="6" x2="85.0" y2="40"/>
+        <text x="10" y="8">prompt</text>
+        <text class="cutl" x="85.0" y="50" text-anchor="middle">limit</text>
+        <text x="131.9" y="50" text-anchor="middle">padded</text>
+      </svg>
+    </div>
+    <img class="me" src="/assets/carmen.jpg" width="432" height="485" alt="Carmen Lok">
+  </header>
+
+  <p class="about">I work on inference serving for large language models, mostly in <a href="https://github.com/vllm-project/vllm">vLLM</a>, <a href="https://github.com/sgl-project/sglang">SGLang</a>, <a href="https://github.com/vllm-project/vllm-omni">vLLM-Omni</a>, <a href="https://github.com/flashinfer-ai/flashinfer">FlashInfer</a> and <a href="https://github.com/ggml-org/llama.cpp">llama.cpp</a>, and on RL training for diffusion models. Sometimes I get autistic about cars.</p>
 
   <h2 class="serif">Writing</h2>
-  <ul class="log">
-    <li><span class="d">2026-12-02</span><span><span class="t"><a href="/blog/giant-models-small-machines/">Large LLMs; Small Hardware</a></span> <span class="x">· serving outrageously large mixture-of-experts models on the smallest hardware possible</span></span></li>
+  <ul class="wr">
+    <li><span class="k">Boring</span><span><a href="/blog/giant-models-small-machines/">Large LLMs; Small Hardware</a> <span class="x">· let&rsquo;s serve outrageously large models on the tiniest hardware possible (like Kimi K3 on Intel Mac Air 🥺)</span></span></li>
+    <li><span class="k">Fun</span><span><a class="flair" href="/blog/bleu-a-chromaflair/">The journey of Bleu à Chromaflair</a> <span class="x">· chasing after a blue paint that shifts gold</span></span></li>
   </ul>
 
   <h2 class="serif">Research</h2>
   <ul class="log">
-    <li><span class="d">2026</span><span><span class="t"><a href="https://github.com/whitebadlabs/HeteroFlash/blob/main/paper/heteroflash.pdf">HeteroFlash</a></span> <span class="x">· joint expert pruning, sensitivity-aware quantization and asynchronous CPU–GPU expert scheduling for single-stream inference of a 320B-parameter MoE (GLM-5.3-Flash, ~18B active) on one DGX Spark plus workstation CPU memory: 38.9 tok/s at release quality (KL 0.073), or 29.4 tok/s at KL 0.036, closer to the full model than a two-GPU server (0.042). <a href="https://github.com/whitebadlabs/HeteroFlash/blob/main/paper/heteroflash.pdf">Technical report →</a></span></span></li>
+    <li><span class="d">2026</span><span><span class="t"><a href="https://github.com/whitebadlabs/HeteroFlash/blob/main/paper/heteroflash.pdf">HeteroFlash</a></span> <span class="x">· tips and tricks to speed up decoding of large mixture-of-experts models without costing accuracy, measured as KL divergence from the full model: expert pruning, sensitivity-aware quantization and overlapping CPU and GPU expert work, combined into one tuned setup. <a href="https://github.com/whitebadlabs/HeteroFlash/blob/main/paper/heteroflash.pdf">Technical report →</a></span></span></li>
     <li><span class="d">2026</span><span><span class="t"><a href="https://github.com/whitebadlabs/Bad-Regenerative-RL">Bad-Regenerative-RL</a></span> <span class="x">· reinforcement learning with verifiable identity rewards for streaming video generation of non-human subjects; measured why bidirectional video models cannot stream in real time (4.7 s to first frame against a 1 s target)</span></span></li>
     <li><span class="d">2025</span><span><span class="t">Scalable MDP benchmarks for RL</span> (Georgia Tech) <span class="x">· rebuilt Gymnasium's Taxi and Blackjack so the state space grows with N, then compared value iteration, policy iteration, SARSA and Q-learning as the problems scaled</span></span></li>
     <li><span class="d">2012</span><span><span class="t">Evolution of human cooperation based on reputation and social networks</span> (Göttingen) <span class="x">· a NetLogo model of agents on a network who cooperate or defect each round, with set payoffs and a cap on partners; used in a summer school at GWDG Göttingen</span></span></li>
@@ -185,7 +202,7 @@
 
   <h2 class="serif">Changelog</h2>
   <ul class="log">
-    <li><span class="d">2026-12-05</span><span><span class="t">Direct I/O for models bigger than memory, now built into llama.cpp</span> (<a href="https://github.com/ggml-org/llama.cpp/pull/33698">llama.cpp #33698</a>, merged) <span class="x">· when a mixture-of-experts model doesn&rsquo;t fit in RAM, llama.cpp now reads experts straight from the SSD instead of through the OS page cache. On a DGX Spark it took DeepSeek-V4-Flash from 0.89 to 4.2 tok/s (about 5×). It&rsquo;s now merged into llama.cpp main and turns on automatically when the model is bigger than RAM (force it with <code>LLAMA_MOE_CACHE_DIRECT_IO=1</code>)</span></span></li>
+    <li><span class="d">2026-12-05</span><span>Found while building HeteroFlash: llama.cpp got stuck on a Linux lock when streaming MoE experts from SSD. Optimized reads go straight from the SSD: DeepSeek-V4-Flash on a DGX Spark decodes 4.7&times; faster (0.89 &rarr; 4.2 tok/s), prompt ~10&times; faster. (<a href="https://github.com/ggml-org/llama.cpp/pull/33698">llama.cpp #33698</a>)</span></li>
     <li><span class="d">2026-12-04</span><span><span class="t">Text-only turns no longer start speech synthesis</span> (<a href="https://github.com/vllm-project/vllm-omni/pull/10033">vLLM-Omni #10033</a>, merged) <span class="x">· JoyAI-VL-Interaction skips the speech-decoder prewarm when a reply has no audio</span></span></li>
     <li><span class="d">2026-11-30</span><span><span class="t">JoyAI-VL-Interaction recipe for one RTX PRO 6000</span> (<a href="https://github.com/vllm-project/vllm-omni/pull/11356">vLLM-Omni #11356</a>, merged) <span class="x">· tested single-GPU flags and expected numbers</span></span></li>
     <li><span class="d">2026-10-21</span><span><span class="t">Humming vs Marlin benchmarks for the Humming release</span> (<a href="https://vllm.ai/blog/2026-10-21-humming">vLLM blog</a>) <span class="x">· end-to-end comparison on SM121 with Ant Group</span></span></li>
