@@ -113,6 +113,11 @@
   .flair { background: linear-gradient(105deg,#003a96 0%,#0062d6 22%,#1a8cff 36%,#7cc4ff 43%,#f6dc8c 48%,#d9a23a 52%,#a8781d 55%,#1a8cff 63%,#0062d6 78%,#003a96 100%); background-size: 300% 100%; background-position: 100% 0; -webkit-background-clip: text; background-clip: text; color: transparent; text-decoration-color: #7cb8f0; font-weight: 600; animation: flair 7s ease-in-out infinite alternate; }
   @keyframes flair { from { background-position: 100% 0; } to { background-position: 0 0; } }
   @media (prefers-reduced-motion: reduce) { .flair { animation: none; background-position: 50% 0; } }
+  .wcols { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 28px; margin-top: 12px; }
+  .wh { font-size: 13px; font-weight: 500; color: var(--faint); margin: 0 0 6px; letter-spacing: .02em; }
+  .wi { margin: 0; }
+  .wi a { display: block; }
+  .wi .x { display: block; color: var(--muted); font-size: 15px; margin-top: 4px; }
   .wr { list-style: none; padding: 0; margin: 10px 0 0; }
   .wr li { display: flex; gap: 14px; align-items: baseline; margin: 6px 0; }
   .wr .k { width: 52px; flex: none; font-size: 13px; color: var(--faint); }
@@ -186,10 +191,16 @@
   <p class="about">I work on inference serving for large language models, mostly in <a href="https://github.com/vllm-project/vllm">vLLM</a>, <a href="https://github.com/sgl-project/sglang">SGLang</a>, <a href="https://github.com/vllm-project/vllm-omni">vLLM-Omni</a>, <a href="https://github.com/flashinfer-ai/flashinfer">FlashInfer</a> and <a href="https://github.com/ggml-org/llama.cpp">llama.cpp</a>, and on RL training for diffusion models. Sometimes I get autistic about cars.</p>
 
   <h2 class="serif">Writing</h2>
-  <ul class="wr">
-    <li><span class="k">Boring</span><span><a href="/blog/giant-models-small-machines/">Large LLMs; Small Hardware</a> <span class="x">· let&rsquo;s serve outrageously large models on the tiniest hardware possible (like Kimi K3 on Intel Mac Air 🥺)</span></span></li>
-    <li><span class="k">Fun</span><span><a class="flair" href="/blog/bleu-a-chromaflair/">The journey of Bleu à Chromaflair</a> <span class="x">· chasing after a blue paint that shifts gold</span></span></li>
-  </ul>
+  <div class="wcols">
+    <div>
+      <h3 class="wh">Boring</h3>
+      <p class="wi"><a href="/blog/giant-models-small-machines/">Large LLMs; Small Hardware</a><span class="x">let&rsquo;s serve outrageously large models on the tiniest hardware possible</span></p>
+    </div>
+    <div>
+      <h3 class="wh">Fun</h3>
+      <p class="wi"><a class="flair" href="/blog/bleu-a-chromaflair/">The journey of Bleu à Chromaflair</a><span class="x">chasing after a blue paint that shifts gold</span></p>
+    </div>
+  </div>
 
   <h2 class="serif">Research</h2>
   <ul class="log">
