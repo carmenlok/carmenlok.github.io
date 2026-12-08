@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Hidden Cost of Running Large Models</title>
+<link rel="canonical" href="https://carmenlok.com/blog/hidden-cost-of-large-models/">
+<meta name="description" content="Carmen Lok on recovering inference performance through better systems engineering: how direct I/O made llama.cpp decode up to 6.8x faster on the same hardware.">
+<meta name="author" content="Carmen Lok">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a calm engineering essay, the sister of "Large LLMs; Small Hardware"; plain words, real numbers.
+   IDEA: data moving through pipes; the figures show bytes flowing, jamming and getting unstuck.
+   PICTURE: animated throughput pipes, a two-lane path with packets, racing bars, a shrinking memory grid.
+   COLOUR and TYPE: white and ink, ultramarine for "after", cool grey for "before", coral for "worse"; Spectral + Inter.
+   LAYOUT: one reading column; figures are soft panels that animate when scrolled into view. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#0d0e18);--ink:light-dark(#14110f,#eceaf4);--mute:light-dark(#5d5b66,#a3a1b3);
+  --rule:light-dark(#e4e3ea,#262838);--acc:light-dark(#1d2bd8,#8f99ff);--acc2:light-dark(#5b6cff,#b3baff);--accbg:light-dark(#eef0ff,#191c3a);
+  --tile:light-dark(#c9cbd8,#3a3d58);--track:light-dark(#eceef5,#1b1d30);--panel:light-dark(#f6f6f9,#141626);
+  --bad:light-dark(#d4583c,#ff8a6e);--badbg:light-dark(#fdeee9,#3a1d17)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 Inter,system-ui,sans-serif;overflow-x:clip}
+main{max-width:760px;margin:0 auto;padding:clamp(28px,5vw,64px) max(5vw,16px) 56px}
+.back{font-size:14px;margin:0 0 28px}
+h1,h2{font-family:Spectral,Georgia,serif;font-weight:600;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,5.4vw,50px);line-height:1.06;letter-spacing:-.01em}
+h2{font-size:25px;line-height:1.2;margin:48px 0 10px}
+.dek{font-family:Spectral,Georgia,serif;font-style:italic;font-size:21px;line-height:1.45;color:var(--mute);margin:16px 0 0}
+.by{font-size:14px;color:var(--mute);margin:18px 0 28px}
+p{margin:12px 0}
+a{color:var(--acc);text-underline-offset:3px}
+a:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:3px}
+code{font:500 .86em "JetBrains Mono",ui-monospace,monospace;background:var(--panel);padding:1px 5px;border-radius:5px}
+.punch{font-family:Spectral,Georgia,serif;font-size:21px;line-height:1.4;margin:18px 0}
+
+/* figures */
+figure{margin:30px 0 10px;background:var(--panel);border-radius:18px;padding:22px 22px 16px;overflow:hidden}
+.fk{font-size:12.5px;font-weight:600;color:var(--acc);letter-spacing:.02em;margin:0}
+.ft{font-family:Spectral,Georgia,serif;font-size:24px;font-weight:600;line-height:1.2;margin:4px 0 16px}
+figcaption{font-size:13px;color:var(--mute);margin-top:14px;line-height:1.5}
+.sub{font-weight:600;font-size:15px;margin:18px 0 4px}
+.unit{font-size:13px;color:var(--mute);margin:0 0 6px}
+
+/* pipes (fig 1) */
+.pipe{margin:14px 0}
+.pl{display:flex;justify-content:space-between;gap:12px;font-size:14.5px;margin-bottom:6px}
+.pl b{font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tube{height:22px;border-radius:99px;background:var(--track);overflow:hidden}
+.flow{height:100%;width:0;border-radius:99px;transition:width 1.4s cubic-bezier(.2,.7,.1,1);
+  background-image:repeating-linear-gradient(115deg,rgba(255,255,255,.28) 0 10px,transparent 10px 22px);background-size:48px 100%;animation:stream linear infinite}
+.flow.ref{background-color:var(--tile)}.flow.old{background-color:var(--mute)}.flow.new{background-color:var(--acc)}
+@keyframes stream{to{background-position:48px 0}}
+.in .flow{width:var(--w)}
+.stats{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:20px;padding-top:16px;border-top:1px solid var(--rule)}
+.big{font:600 clamp(34px,7vw,46px)/1 Inter,sans-serif;color:var(--acc);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.big.ink{color:var(--ink)}
+.sl{font-size:13px;color:var(--mute);margin-top:6px}
+
+/* two lanes (fig 2) */
+.lanes{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(12px,3vw,28px)}
+.lh{font-size:12.5px;font-weight:700;letter-spacing:.04em;text-align:center;margin-bottom:10px}
+.lane.o .lh{color:var(--mute)}.lane.n .lh{color:var(--acc)}
+.track{position:relative;display:grid;gap:26px}
+.track::before{content:"";position:absolute;left:50%;top:20px;bottom:20px;width:2px;margin-left:-1px;background:var(--rule)}
+.node{position:relative;z-index:1;background:var(--bg);border:1.5px solid var(--rule);border-radius:12px;padding:10px 8px;text-align:center;font-size:14px;font-weight:600;line-height:1.25}
+.node small{display:block;font-weight:400;font-size:12.5px;color:var(--mute);margin-top:2px}
+.lane.o .node.hot{border-color:var(--bad);background:var(--badbg);color:var(--bad)}
+.lane.o .node.hot small{color:var(--bad)}
+.lane.n .node.hot{border-color:var(--acc);background:var(--accbg);color:var(--acc)}
+.lane.n .node.hot small{color:var(--acc)}
+.pk{position:absolute;left:50%;top:0;width:12px;height:12px;margin-left:-6px;border-radius:3px;z-index:2;opacity:0}
+.lane.o .pk{background:var(--mute)}.lane.n .pk{background:var(--acc)}
+.in .lane.o .pk{animation:slow 6s cubic-bezier(.4,0,.6,1) infinite}
+.in .lane.n .pk{animation:fast 2.4s linear infinite}
+@keyframes slow{0%{top:4%;opacity:0}6%{opacity:1}22%{top:30%}70%{top:36%;transform:translateX(0)}72%{transform:translateX(-5px)}74%{transform:translateX(5px)}76%{transform:translateX(0)}94%{top:94%;opacity:1}100%{top:96%;opacity:0}}
+@keyframes fast{0%{top:4%;opacity:0}8%{opacity:1}90%{opacity:1}100%{top:96%;opacity:0}}
+.lane.o .node.hot{animation:none}
+.in .lane.o .node.hot{animation:jam 2s ease-in-out infinite}
+@keyframes jam{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--bad) 18%,transparent)}}
+.lanefoot{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(12px,3vw,28px);margin-top:12px;font-size:13px;text-align:center}
+.lanefoot b{font-variant-numeric:tabular-nums}
+
+/* race bars (fig 3, 4) */
+.rows{display:grid;gap:14px}
+.mr .mh{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.mr .mn{font-weight:600;font-size:15px}.mr .mn small{font-weight:400;color:var(--mute);font-size:13px;margin-left:6px}
+.mr .mx{font:600 17px Inter,sans-serif;color:var(--acc);font-variant-numeric:tabular-nums;white-space:nowrap}
+.mr .mx.bad{color:var(--bad)}
+.bar2{position:relative;height:26px;margin-top:6px;border-radius:8px;background:var(--track);overflow:hidden}
+.bar2 i{position:absolute;left:0;top:0;bottom:0;border-radius:8px;width:0;transition:width 1.5s cubic-bezier(.2,.7,.1,1)}
+.bar2 i.b{background:var(--tile);transition-delay:.1s}
+.bar2 i.a{background:linear-gradient(90deg,var(--acc),var(--acc2));transition-delay:.55s;height:12px;top:7px;border-radius:6px}
+.bar2 i.a.bad{background:var(--bad)}
+.in .bar2 i{width:var(--w)}
+.mv{font-size:12.5px;color:var(--mute);margin-top:3px;font-variant-numeric:tabular-nums}
+.bar2 span{position:absolute;right:8px;top:50%;transform:translateY(-50%);font-size:12.5px;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+.lg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mute);margin:0 0 12px}
+.lg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.lg i.b{background:var(--tile)}.lg i.a{background:var(--acc)}.lg i.x{background:var(--bad)}
+.hero{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:-4px 0 14px}
+.worse{margin-top:22px;padding-top:16px;border-top:1px solid var(--rule)}
+.worse .sub{margin-top:0}
+
+.tb{margin:10px 0}
+.tb .pl span{color:var(--mute)}
+.tbar{height:18px;border-radius:99px;background:var(--track);overflow:hidden}
+.tbar i{display:block;height:100%;border-radius:99px;width:100%;transition:width 1.6s cubic-bezier(.2,.7,.1,1)}
+.tbar i.g{background:var(--tile)}.tbar i.m{background:var(--acc2)}.tbar i.n{background:var(--acc)}
+.tbar i.g{width:0}.in .tbar i.g{width:100%}
+.tbar i.m,.tbar i.n{width:100%}.in .tbar i.m,.in .tbar i.n{width:var(--w);transition-delay:.6s}
+.grid64{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:4px;margin:10px 0 6px;max-width:440px}
+.grid64 i{aspect-ratio:1;border-radius:3px;background:var(--acc2);transition:background .5s,transform .5s,opacity .5s}
+.in .grid64 i.off{background:var(--track);transform:scale(.7)}
+.gl{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);max-width:440px}
+
+@media(max-width:520px){figure{padding:18px 14px 14px;border-radius:14px}.node{font-size:12.5px;padding:8px 4px}.node small{font-size:11px}.ft{font-size:21px}.grid64{grid-template-columns:repeat(8,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.pk{display:none}}
+.refs{margin-top:48px;padding-top:18px;border-top:1px solid var(--rule);font-size:14px;color:var(--mute)}
+footer{margin-top:40px;font-size:14px;color:var(--mute)}
+</style>
+</head>
+<body>
+<main>
+<p class="back"><a href="/">← Carmen Lok</a></p>
+<h1>The Hidden Cost of Running Large Models</h1>
+<p class="dek">Recovering inference performance through better systems engineering.</p>
+<p class="by">December 7, 2026 · Carmen Lok</p>
+
+<p>I have a questionable hobby: running outrageously large language models on hardware that has absolutely no business running them.</p>
+<p>The motivation behind <a href="https://github.com/whitebadlabs/HeteroFlash">HeteroFlash</a> is to understand how much of our hardware limitations are actually software limitations. Extreme resource constraints make otherwise overlooked inefficiencies much harder to ignore.</p>
+<p>One of these experiments led to an upstream optimization in llama.cpp, improving decoding performance by up to 6.8× without additional hardware or changes to model weights.</p>
+
+<h2>Where the performance went</h2>
+<p>While running DeepSeek-V4-Pro on a workstation with insufficient memory to hold the model, I noticed that expert loading was utilizing only around 21% of the storage array's measured bandwidth.</p>
+<p>Mixture-of-experts (MoE) models activate only a subset of their experts at a time. When the required experts are not resident in memory, their weights must be retrieved from storage.</p>
+<p>Profiling revealed hundreds of major page faults per generated token and significant lock contention in the Linux page cache. Increasing the number of reader threads only made the contention worse.</p>
+<p>The problem wasn't simply how fast the hardware could move data, but how efficiently the software was accessing it.</p>
+
+<figure class="fx" aria-label="Storage throughput: SSD array 22 GB/s, original path 4.6 GB/s, parallel direct I/O 11 to 12 GB/s">
+  <p class="fk">Figure 1 · Finding the missing bandwidth</p>
+  <p class="ft">The hardware had more to give.</p>
+  <p class="unit">Storage throughput, DeepSeek-V4-Pro on the workstation</p>
+  <div class="pipe"><div class="pl"><span>Measured SSD array bandwidth</span><b>22 GB/s</b></div><div class="tube"><div class="flow ref" style="--w:100%;animation-duration:.5s"></div></div></div>
+  <div class="pipe"><div class="pl"><span>Original expert-loading path</span><b>4.6 GB/s</b></div><div class="tube"><div class="flow old" style="--w:20.9%;animation-duration:2.4s"></div></div></div>
+  <div class="pipe"><div class="pl"><span>Parallel direct I/O</span><b>11–12 GB/s</b></div><div class="tube"><div class="flow new" style="--w:52.3%;animation-duration:.95s"></div></div></div>
+  <div class="stats">
+    <div><div class="big" data-to="2.5" data-dec="1" data-pre="~" data-suf="×">~2.5×</div><div class="sl">storage throughput recovered</div></div>
+    <div><div class="big ink"><span data-from="482" data-to="1" data-pre="" data-suf="">482</span></div><div class="sl">major page faults per token (482 → about 1)</div></div>
+  </div>
+  <figcaption>Source: llama.cpp #33490. Direct I/O uses the midpoint of the reported 11–12 GB/s range. SSD bandwidth is a measured reference, not a guaranteed application throughput.</figcaption>
+</figure>
+
+<h2>Rethinking how data moves</h2>
+<p>Instead of relying on memory-mapped page faults to retrieve expert weights, I implemented parallel direct I/O (<code>O_DIRECT</code>), reading missing experts directly into pinned host memory for GPU uploads.</p>
+<p>By bypassing the operating system's page cache, effective storage throughput more than doubled, while major page faults dropped to approximately one per token in the measured workload.</p>
+<p>The model weights, expert routing, and computation remained unchanged. The optimization was entirely in the data-loading path.</p>
+
+<figure class="fx" aria-label="Two expert-loading paths: through the Linux page cache, or parallel O_DIRECT into a pinned buffer">
+  <p class="fk">Figure 2 · Same data, different path</p>
+  <p class="ft">Optimizing the journey, not the model.</p>
+  <div class="lanes">
+    <div class="lane o"><div class="lh">ORIGINAL PATH</div>
+      <div class="track">
+        <div class="node">NVMe storage<small>expert weights</small></div>
+        <div class="node hot">Linux page cache<small>page faults · lock contention</small></div>
+        <div class="node">Mapped host memory</div>
+        <div class="node">GPU expert cache<small>unchanged weights</small></div>
+        <i class="pk" style="animation-delay:0s"></i><i class="pk" style="animation-delay:2s"></i><i class="pk" style="animation-delay:4s"></i>
+      </div></div>
+    <div class="lane n"><div class="lh">OPTIMIZED PATH</div>
+      <div class="track">
+        <div class="node">NVMe storage<small>expert weights</small></div>
+        <div class="node hot">Parallel O_DIRECT<small>bypasses the page cache</small></div>
+        <div class="node hot">Pinned host buffer</div>
+        <div class="node">GPU expert cache<small>unchanged weights</small></div>
+        <i class="pk" style="animation-delay:0s"></i><i class="pk" style="animation-delay:.4s"></i><i class="pk" style="animation-delay:.8s"></i><i class="pk" style="animation-delay:1.2s"></i><i class="pk" style="animation-delay:1.6s"></i><i class="pk" style="animation-delay:2s"></i>
+      </div></div>
+  </div>
+  <div class="lanefoot"><div style="color:var(--mute)"><b>4.6 GB/s</b> · 482 faults/token</div><div style="color:var(--acc)"><b>11–12 GB/s</b> · ~1 fault/token</div></div>
+  <figcaption>Simplified expert-loading paths. Both deliver the same expert weights to the GPU.</figcaption>
+</figure>
+
+<h2>More from the same hardware</h2>
+<p>The implementation was tested across multiple models, quantization formats, and hardware configurations, from a dual-GPU workstation to a DGX Spark and an older RTX 2080.</p>
+<p>The largest improvement was observed on the memory-constrained DGX Spark, where decoding became 6.8× faster. Correctness tests showed negligible KL divergence and identical top-token predictions across the tested configurations.</p>
+<p class="punch">No additional GPUs. No further quantization. Just better utilization of existing resources.</p>
+
+<figure class="fx" aria-label="Decode speed before and after direct I/O on five setups, and two setups where it is slower">
+  <p class="fk">Figure 3 · Recovering inference performance</p>
+  <p class="ft">Same hardware. More performance.</p>
+  <div class="hero"><span class="big" data-to="6.8" data-dec="1" data-suf="×">6.8×</span><span class="sl" style="margin:0">largest decode speedup, on the DGX Spark</span></div>
+  <div class="lg"><span><i class="b"></i>Original</span><span><i class="a"></i>Direct I/O</span></div>
+  <div class="rows">
+    <div class="mr"><div class="mh"><span class="mn">GLM-5.3-Flash Q4<small>DGX Spark</small></span><span class="mx">6.81×</span></div><div class="bar2"><i class="b" style="--w:14.7%"></i><i class="a" style="--w:100%"></i></div><div class="mv">0.57 → 3.88 tok/s</div></div>
+    <div class="mr"><div class="mh"><span class="mn">GLM-5.3-Flash BF16<small>workstation</small></span><span class="mx">2.69×</span></div><div class="bar2"><i class="b" style="--w:13.4%"></i><i class="a" style="--w:36.1%"></i></div><div class="mv">0.52 → 1.40 tok/s</div></div>
+    <div class="mr"><div class="mh"><span class="mn">DeepSeek-V4-Pro<small>workstation</small></span><span class="mx">2.53×</span></div><div class="bar2"><i class="b" style="--w:33.2%"></i><i class="a" style="--w:84%"></i></div><div class="mv">1.29 → 3.26 tok/s</div></div>
+    <div class="mr"><div class="mh"><span class="mn">GLM-5.3-Flash Q8<small>workstation</small></span><span class="mx">1.67×</span></div><div class="bar2"><i class="b" style="--w:49.7%"></i><i class="a" style="--w:83.2%"></i></div><div class="mv">1.93 → 3.23 tok/s</div></div>
+    <div class="mr"><div class="mh"><span class="mn">gpt-oss-120b<small>RTX 2080</small></span><span class="mx">1.27×</span></div><div class="bar2"><i class="b" style="--w:29.1%"></i><i class="a" style="--w:37.1%"></i></div><div class="mv">1.13 → 1.44 tok/s</div></div>
+  </div>
+  <div class="worse">
+    <p class="sub">When direct I/O makes things worse</p>
+    <div class="rows">
+      <div class="mr"><div class="mh"><span class="mn">GLM-5.3-Flash Q4<small>fits in RAM</small></span><span class="mx bad">−52%</span></div><div class="bar2"><i class="b" style="--w:100%"></i><i class="a bad" style="--w:47.8%"></i></div><div class="mv">15.09 → 7.22 tok/s</div></div>
+      <div class="mr"><div class="mh"><span class="mn">Qwen3-30B-A3B<small>1.4× the memory limit</small></span><span class="mx bad">−48%</span></div><div class="bar2"><i class="b" style="--w:67.3%"></i><i class="a bad" style="--w:35%"></i></div><div class="mv">10.16 → 5.28 tok/s</div></div>
+    </div>
+  </div>
+  <figcaption>Source: llama.cpp #33490. The speedups and the slowdowns use separate scales. Direct I/O helps storage-bound workloads but can hurt ones that benefit from RAM caching.</figcaption>
+</figure>
+
+<h2>From experiment to upstream</h2>
+<p>I submitted the implementation and benchmark results in <a href="https://github.com/ggml-org/llama.cpp/pull/33490">llama.cpp #33490</a>.</p>
+<p>Maintainer am17an independently reproduced the results and built on my implementation by pipelining disk reads and GPU uploads, further improving prompt processing while reducing pinned staging memory by 87.5%.</p>
+<p>The resulting <a href="https://github.com/ggml-org/llama.cpp/pull/33698">PR #33698</a> was merged on December 6, 2026, with automatic activation under memory-constrained conditions.</p>
+<p>What began as an experiment on constrained hardware became an optimization available to the broader llama.cpp community.</p>
+
+<figure class="fx" aria-label="Prompt time 151.7 s, 15 s with direct I/O, 9.53 s merged; pinned memory 512 MiB to 64 MiB">
+  <p class="fk">Figure 4 · From research to upstream</p>
+  <p class="ft">Engineering improvements compound.</p>
+  <p class="unit">DeepSeek-V4-Flash on a DGX Spark · maintainer reproduction and follow-up</p>
+  <p class="sub">Prompt processing time <span style="font-weight:400;color:var(--mute);font-size:13px">· lower is better</span></p>
+  <div class="tb"><div class="pl"><span>Original llama.cpp</span><b>151.7 s</b></div><div class="tbar"><i class="g"></i></div></div>
+  <div class="tb"><div class="pl"><span>Direct I/O (#33490)</span><b>15.6 s</b></div><div class="tbar"><i class="m" style="--w:10.3%"></i></div></div>
+  <div class="tb"><div class="pl"><span>Merged, pipelined (#33698)</span><b>9.53 s</b></div><div class="tbar"><i class="n" style="--w:6.3%"></i></div></div>
+  <p class="sub" style="margin-top:22px">Pinned staging memory per GPU</p>
+  <div class="grid64" id="g64"></div>
+  <div class="gl"><span>each square = 8 MiB</span><span>512 MiB → 64 MiB</span></div>
+  <div class="stats">
+    <div><div class="big" data-to="16" data-dec="0" data-pre="~" data-suf="×">~16×</div><div class="sl">faster prompt processing than the original</div></div>
+    <div><div class="big" data-to="87.5" data-dec="1" data-suf="%">87.5%</div><div class="sl">less pinned staging memory than the first patch</div></div>
+  </div>
+  <figcaption>Sources: llama.cpp #33490 and #33698. The original direct I/O work and the maintainer's pipelining are shown as separate steps.</figcaption>
+</figure>
+
+<h2>Not all optimizations are universal</h2>
+<p>Direct I/O introduces its own trade-offs. When frequently accessed experts already reside in RAM, bypassing the page cache can actually make inference slower.</p>
+<p>Subsequent experiments also revealed that switching between direct I/O during prefill and memory-mapped access during decoding is not a straightforward solution: bypassing the page cache during prefill leaves it cold for decoding.</p>
+<p>The next challenge is understanding when to use each strategy.</p>
+
+<h2>Better systems, not just bigger machines</h2>
+<p>Inference performance is often discussed in terms of GPU architecture, quantization, and computational kernels. But serving a model is an end-to-end systems problem, involving storage, memory management, scheduling, and data movement.</p>
+<p>This experiment illustrates how optimizing the interaction between these components can substantially improve inference without changing the model or upgrading the hardware.</p>
+<p>To me, that is what makes resource-constrained inference interesting. Running enormous models on tiny machines is not necessarily the end goal. It is a way to discover where existing systems fall short and how we can make them better.</p>
+
+<p class="refs">References: <a href="https://github.com/whitebadlabs/HeteroFlash">HeteroFlash</a> · <a href="https://github.com/ggml-org/llama.cpp/pull/33490">Original implementation</a> · <a href="https://github.com/ggml-org/llama.cpp/pull/33698">Merged implementation</a> · <a href="https://github.com/ggml-org/llama.cpp/issues/29130">Earlier direct I/O proposal by A233S</a></p>
+<footer><a href="/">← carmenlok.com</a></footer>
+</main>
+<script>
+{
+  const g=document.getElementById('g64');
+  g.innerHTML=Array.from({length:64},(_,i)=>`<i class="${i<8?'':'off'}" style="transition-delay:${(.3+(63-i)*0.018).toFixed(3)}s"></i>`).join('');
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const count=(el)=>{
+    const to=+el.dataset.to, from=el.dataset.from!=null?+el.dataset.from:0, dec=+(el.dataset.dec||0), pre=el.dataset.pre||'', suf=el.dataset.suf||'';
+    const fmt=v=>pre+v.toFixed(dec)+suf;
+    if(reduce){el.textContent=fmt(to);return}
+    const t0=performance.now(), d=1400;
+    const step=t=>{const k=Math.min(1,(t-t0)/d), e=1-Math.pow(1-k,3); el.textContent=fmt(from+(to-from)*e); if(k<1)requestAnimationFrame(step)};
+    el.textContent=fmt(from); requestAnimationFrame(step);
+  };
+  const io=new IntersectionObserver(es=>{for(const e of es){if(!e.isIntersecting)continue;
+    e.target.classList.add('in'); e.target.querySelectorAll('[data-to]').forEach(count); io.unobserve(e.target)}},{threshold:.25});
+  document.querySelectorAll('.fx').forEach(f=>io.observe(f));
+}
+</script>
+</body>
+</html>
