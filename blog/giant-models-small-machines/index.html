@@ -23,17 +23,17 @@
   --bad:light-dark(#d4583c,#ff8a6e);--badbg:light-dark(#fdeee9,#3a1d17);--cpu:light-dark(#d9822b,#f0a960)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 Inter,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 main{max-width:760px;margin:0 auto;padding:clamp(28px,5vw,64px) max(5vw,16px) 56px}
 .back{font-size:14px;margin:0 0 28px}
 h1,h2,h3{font-family:Spectral,Georgia,serif;font-weight:600;text-wrap:balance;margin:0}
-h1{font-size:clamp(34px,5.4vw,50px);line-height:1.06;letter-spacing:-.01em}
-h2{font-size:27px;line-height:1.2;margin:56px 0 10px}
+h1{font-size:clamp(26px,4vw,36px);line-height:1.06;letter-spacing:-.01em}
+h2{font-size:19px;line-height:1.2;margin:32px 0 6px}
 h2 .n{color:var(--acc);font-family:Inter,sans-serif;font-size:15px;font-weight:600;display:block;margin-bottom:4px}
-h3{font-size:20px;line-height:1.25;margin:30px 0 6px}
-.dek{font-family:Spectral,Georgia,serif;font-style:italic;font-size:21px;line-height:1.45;color:var(--mute);margin:16px 0 0}
+h3{font-size:15.5px;line-height:1.25;margin:18px 0 4px}
+.dek{font-family:Spectral,Georgia,serif;font-style:italic;font-size:16px;line-height:1.45;color:var(--mute);margin:16px 0 0}
 .by{font-size:14px;color:var(--mute);margin:18px 0 28px}
-p{margin:12px 0}
+p{margin:9px 0}
 ul,ol{padding-left:1.3em}li{margin:4px 0}
 a{color:var(--acc);text-underline-offset:3px}
 a:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:3px}
@@ -41,16 +41,16 @@ code{font:500 .86em "JetBrains Mono",ui-monospace,monospace;background:var(--pan
 .rule{background:var(--accbg);border-radius:12px;padding:12px 16px;margin:18px 0}
 .rule b{color:var(--acc)}
 .wh{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin:16px 0}
-.wh div{background:var(--panel);border-radius:12px;padding:12px 14px;font-size:15px}
+.wh div{background:var(--panel);border-radius:12px;padding:10px 12px;font-size:13.5px}
 .wh b{display:block;font-size:13px;margin-bottom:2px}
 .wh .y b{color:var(--acc)}.wh .x b{color:var(--bad)}
 .qs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:18px 0;padding:0;list-style:none}
-.qs li{background:var(--panel);border-radius:12px;padding:12px;margin:0;font-size:14.5px;line-height:1.35}
-.qs b{display:block;font-family:Spectral,Georgia,serif;font-size:22px;color:var(--acc);margin-bottom:2px}
+.qs li{background:var(--panel);border-radius:12px;padding:10px;margin:0;font-size:13px;line-height:1.35}
+.qs b{display:block;font-family:Spectral,Georgia,serif;font-size:18px;color:var(--acc);margin-bottom:2px}
 
-figure{margin:28px 0 10px;background:var(--panel);border-radius:18px;padding:22px 22px 16px;overflow:hidden}
+figure{margin:20px 0 8px;background:var(--panel);border-radius:16px;padding:18px 18px 14px;overflow:hidden}
 .fk{font-size:12.5px;font-weight:600;color:var(--acc);letter-spacing:.02em;margin:0}
-.ft{font-family:Spectral,Georgia,serif;font-size:23px;font-weight:600;line-height:1.2;margin:4px 0 16px}
+.ft{font-family:Spectral,Georgia,serif;font-size:17px;font-weight:600;line-height:1.2;margin:4px 0 16px}
 figcaption{font-size:13px;color:var(--mute);margin-top:14px;line-height:1.5}
 .sub{font-weight:600;font-size:15px;margin:18px 0 6px}
 .lg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mute);margin:0 0 12px}
@@ -72,6 +72,13 @@ figcaption{font-size:13px;color:var(--mute);margin-top:14px;line-height:1.5}
 .in .tr i{width:var(--w)}
 .tr span{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:12px;color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums}
 
+.tbl{overflow-x:auto;margin:16px 0 20px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;width:100%;font-size:13px;line-height:1.35}
+th{text-align:left;font-weight:600;font-size:12px;color:var(--mute);padding:6px 10px;border-bottom:1.5px solid var(--rule);vertical-align:bottom}
+td{padding:8px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+td.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}th:nth-child(n+3){text-align:right}
+@media(max-width:560px){table{font-size:11.5px}th{font-size:10.5px}th,td{padding:7px 5px}th:first-child,td:first-child{padding-left:0}th:last-child,td:last-child{padding-right:0}}
+td.ov{color:var(--bad);font-weight:600}
 /* fig: playground */
 .pg .tr{height:28px}
 .pg .tr i.a{background:repeating-linear-gradient(115deg,rgba(255,255,255,.25) 0 8px,transparent 8px 18px),linear-gradient(90deg,var(--acc),var(--acc2));background-size:40px 100%,100% 100%;animation:stream 1.2s linear infinite}
@@ -124,14 +131,14 @@ figcaption{font-size:13px;color:var(--mute);margin-top:14px;line-height:1.5}
 
 /* cheat sheet */
 .cs{display:grid;gap:8px;margin:16px 0}
-.cs div{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:14px;background:var(--panel);border-radius:12px;padding:11px 14px;font-size:14.5px;line-height:1.4}
+.cs div{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:14px;background:var(--panel);border-radius:12px;padding:9px 12px;font-size:13px;line-height:1.4}
 .cs b{font-weight:600}
 .cs span{color:var(--mute)}
 .op{display:grid;gap:8px;margin:14px 0}
 
-@media(max-width:560px){figure{padding:18px 14px 14px;border-radius:14px}.qs{grid-template-columns:repeat(2,minmax(0,1fr))}.wh{grid-template-columns:1fr}.cs div{grid-template-columns:1fr;gap:2px}.lane{grid-template-columns:4.4em minmax(0,1fr);font-size:12px}.endl{left:calc(4.4em + 10px + (100% - 4.4em - 10px) * .75)}.ft{font-size:21px}}
+@media(max-width:560px){figure{padding:18px 14px 14px;border-radius:14px}.qs{grid-template-columns:repeat(2,minmax(0,1fr))}.wh{grid-template-columns:1fr}.cs div{grid-template-columns:1fr;gap:2px}.lane{grid-template-columns:4.4em minmax(0,1fr);font-size:12px}.endl{left:calc(4.4em + 10px + (100% - 4.4em - 10px) * .75)}.ft{font-size:16px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.blob{display:none}}
-.refs{margin-top:52px;padding-top:18px;border-top:1px solid var(--rule);font-size:15px}
+.refs{margin-top:40px;padding-top:16px;border-top:1px solid var(--rule);font-size:13.5px}
 .refs ul{padding-left:1.1em}
 footer{margin-top:40px;font-size:14px;color:var(--mute)}
 </style>
@@ -158,16 +165,14 @@ footer{margin-top:40px;font-size:14px;color:var(--mute)}
 <p>Over the past month, I have been experimenting with increasingly unreasonable hardware configurations through <a href="https://github.com/whitebadlabs/HeteroFlash">HeteroFlash</a>. This post summarizes the techniques that worked, the ones that didn't, and how to decide which ones are worth adopting.</p>
 
 <h2>The playground</h2>
-<figure class="fx pg" aria-label="Model size versus available memory for four setups">
-  <p class="fk">Figure 2 · The playground</p>
-  <p class="ft">How much of each model fits.</p>
-  <div class="lg"><span><i style="background:var(--acc)"></i>available memory</span><span><i style="background:var(--track);box-shadow:inset 0 0 0 1px var(--tile)"></i>rest of the model</span></div>
-  <div class="row"><div class="rh"><span><b>GLM-5.3-Flash</b><small>DGX Spark + workstation CPU</small></span><span class="ratio">1.4×</span></div><div class="tr"><i class="a" style="--w:73.1%"></i><span>128 / 175 GB</span></div></div>
-  <div class="row"><div class="rh"><span><b>DeepSeek-V4-Pro</b><small>2 × RTX PRO 6000 Max-Q</small></span><span class="ratio">1.9×</span></div><div class="tr"><i class="a d1" style="--w:52.6%"></i><span>448 / 852 GB</span></div></div>
-  <div class="row"><div class="rh"><span><b>gpt-oss-120b</b><small>RTX 2080 gaming PC</small></span><span class="ratio">3.2×</span></div><div class="tr"><i class="a d1" style="--w:31.7%"></i><span>20 / 63 GB</span></div></div>
-  <div class="row"><div class="rh"><span><b>Kimi K3</b><small>MacBook Air-class machine</small></span><span class="ratio">42×</span></div><div class="tr"><i class="a d2" style="--w:2.4%"></i><span>16 / 673 GB</span></div></div>
-  <figcaption>Model size compared with the memory available to it. The bar is the share of the model that fits; the red number is how many times too big it is.</figcaption>
-</figure>
+<div class="tbl"><table>
+<thead><tr><th>Model</th><th>Hardware Setup</th><th>Available Memory</th><th>Total Model Size</th><th>Overflow Multiplier</th></tr></thead>
+<tbody>
+<tr><td><b>GLM-5.3-Flash</b></td><td>DGX Spark + workstation CPU</td><td class="num">128 GB</td><td class="num">175 GB</td><td class="num ov">1.4× too big</td></tr>
+<tr><td><b>DeepSeek-V4-Pro</b></td><td>2 × RTX PRO 6000 Max-Q</td><td class="num">448 GB</td><td class="num">852 GB</td><td class="num ov">1.9× too big</td></tr>
+<tr><td><b>gpt-oss-120b</b></td><td>RTX 2080 gaming PC</td><td class="num">20 GB</td><td class="num">63 GB</td><td class="num ov">3.2× too big</td></tr>
+<tr><td><b>Kimi K3</b></td><td>MacBook Air-class machine</td><td class="num">16 GB</td><td class="num">673 GB</td><td class="num ov">42× too big</td></tr>
+</tbody></table></div>
 
 <p>Each setup presents a different constraint. Some have spare CPU bandwidth. Some have limited GPU memory. Others must continually retrieve weights from storage.</p>
 <p>There is no universally optimal configuration. But there are four questions we can ask about every inference step:</p>
@@ -186,7 +191,7 @@ footer{margin-top:40px;font-size:14px;color:var(--mute)}
 <p>On Qwen3-30B-A3B, frequency-based placement increased estimated GPU expert coverage from 30.5% to 50.7% under the same memory budget. A measured per-expert GPU cache improved decode throughput from 30.6 to 36.7 tokens/s.</p>
 
 <figure class="fx" aria-label="Expert coverage 30.5 to 50.7 percent; decode 30.6 to 36.7 tokens per second">
-  <p class="fk">Figure 3 · Same VRAM, better choice of experts</p>
+  <p class="fk">Figure 2 · Same VRAM, better choice of experts</p>
   <p class="ft">Place experts, not layers.</p>
   <div class="row"><div class="rh"><span>Whole layers on the GPU</span><b>30.5%</b></div><div class="tr"><i class="g" style="--w:30.5%"></i></div></div>
   <div class="row"><div class="rh"><span>Most-used experts on the GPU</span><b>50.7%</b></div><div class="tr"><i class="a d1" style="--w:50.7%"></i></div></div>
@@ -201,7 +206,7 @@ footer{margin-top:40px;font-size:14px;color:var(--mute)}
 <p>In my two-machine GLM setup, transferring weights over 10 GbE is expensive. Evaluating an expert on the workstation CPU and returning its output requires moving kilobytes rather than megabytes.</p>
 
 <figure class="fx" aria-label="Shipping megabytes of weights versus kilobytes of activations over 10 GbE">
-  <p class="fk">Figure 4 · What crosses the wire</p>
+  <p class="fk">Figure 3 · What crosses the wire</p>
   <p class="ft">Send the answer, not the expert.</p>
   <div class="wire">
     <div><div class="wl"><span>Ship the expert's weights to the GPU</span><b style="color:var(--mute)">megabytes</b></div><div class="cable"><i class="blob w"></i></div><div class="ends"><span>workstation RAM</span><span>Spark GPU</span></div></div>
@@ -248,7 +253,7 @@ footer{margin-top:40px;font-size:14px;color:var(--mute)}
 <p>Suppose the GPU finishes in 20 ms while the CPU finishes in 30 ms. Making the GPU twice as fast doesn't reduce the 30 ms wait.</p>
 
 <figure class="fx" id="cpf" aria-label="Timeline: halving GPU expert time does not move the end of the step">
-  <p class="fk">Figure 5 · The critical path</p>
+  <p class="fk">Figure 4 · The critical path</p>
   <p class="ft">Speeding up the wrong lane changes nothing.</p>
   <div class="tl">
     <div class="lane"><span>GPU</span><div class="tk"><div class="seg at">attention</div><div class="seg gp" id="gp">experts 20 ms</div></div></div>
@@ -278,7 +283,7 @@ footer{margin-top:40px;font-size:14px;color:var(--mute)}
 <p>A weakly weighted expert already on the GPU might be inexpensive to evaluate. An equally weighted expert on the SSD could introduce a substantial delay.</p>
 
 <figure class="fx" aria-label="Selected experts by router weight and location; only weak experts on the SSD are skipped">
-  <p class="fk">Figure 6 · Contribution versus retrieval cost</p>
+  <p class="fk">Figure 5 · Contribution versus retrieval cost</p>
   <p class="ft">Skip what is weak and far away.</p>
   <div class="emap" id="emap"></div>
   <div class="lg" style="margin-top:12px"><span><i style="background:var(--acc);border-radius:50%"></i>evaluated</span><span><i style="box-shadow:inset 0 0 0 2px var(--bad);border-radius:50%"></i>skipped: weak and on the SSD</span></div>
@@ -326,7 +331,7 @@ footer{margin-top:40px;font-size:14px;color:var(--mute)}
 <p>In one experiment, extending the draft by one position increased accepted tokens per step slightly but substantially increased step latency. Throughput fell from about 40 to 31 tokens/s.</p>
 
 <figure class="fx" aria-label="Timing results: balancing 26.4 to 27.3, deferring two experts plus 7.6 to 8.2 percent, longer draft 40 to 31 tokens per second">
-  <p class="fk">Figure 7 · Timing tricks on GLM-5.3-Flash</p>
+  <p class="fk">Figure 6 · Timing tricks on GLM-5.3-Flash</p>
   <p class="ft">Small wins, and one that backfired.</p>
   <div class="lg"><span><i style="background:var(--tile)"></i>before</span><span><i style="background:var(--acc)"></i>after</span><span><i style="background:var(--bad)"></i>worse</span></div>
   <div class="row"><div class="rh"><span>Rebalance GPU/CPU experts</span><b>26.4 → 27.3 tok/s</b></div><div class="tr"><i class="g" style="--w:66%"></i><i class="a thin d1" style="--w:68.3%"></i></div></div>
@@ -355,7 +360,7 @@ footer{margin-top:40px;font-size:14px;color:var(--mute)}
 <p>On GLM-5.3-Flash, combining these techniques produced the following operating points:</p>
 
 <figure class="fx" aria-label="Decode speed versus KL divergence for four GLM-5.3-Flash configurations">
-  <p class="fk">Figure 8 · Speed versus fidelity</p>
+  <p class="fk">Figure 7 · Speed versus fidelity</p>
   <p class="ft">Faster, and closer to the full model.</p>
   <div class="sc" id="sc"></div>
   <figcaption>Up and to the left is better. HeteroFlash uses a DGX Spark assisted by a workstation's CPU and RAM; the standard 2-bit point is the Spark alone. The experimental point did not pass the calibrated release gate.</figcaption>
@@ -366,7 +371,7 @@ footer{margin-top:40px;font-size:14px;color:var(--mute)}
 <p>On DeepSeek-V4-Pro, expert tiering and storage optimizations increased throughput from 1.1 to approximately 5.2 tokens/s without omitting experts. Allowing selective approximation raised it to 8.8 tokens/s.</p>
 
 <figure class="fx" aria-label="DeepSeek-V4-Pro decode: 1.1, 5.2 without omitting experts, 8.8 with selective approximation">
-  <p class="fk">Figure 9 · DeepSeek-V4-Pro, step by step</p>
+  <p class="fk">Figure 8 · DeepSeek-V4-Pro, step by step</p>
   <p class="ft">8× from the same two GPUs.</p>
   <div class="row"><div class="rh"><span>Starting point</span><b>1.1 tok/s</b></div><div class="tr"><i class="g" style="--w:12.5%"></i></div></div>
   <div class="row"><div class="rh"><span>Expert tiering + storage, exact</span><b>~5.2 tok/s</b></div><div class="tr"><i class="a d1" style="--w:59.1%"></i></div></div>
