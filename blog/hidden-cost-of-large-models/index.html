@@ -270,5 +270,37 @@ footer{margin-top:40px;font-size:14px;color:var(--mute)}
   document.querySelectorAll('.fx').forEach(f=>io.observe(f));
 }
 </script>
+<nav class="toc" aria-label="Contents"><p>Contents</p><ol></ol></nav>
+<style>
+.toc{display:none}
+@media(min-width:1180px){
+.toc{display:block;position:fixed;top:96px;left:max(16px,calc(50% - 380px - 230px));width:200px;max-height:calc(100vh - 140px);overflow-y:auto;font:13px/1.4 Inter,system-ui,sans-serif;scrollbar-width:thin}
+.toc p{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:0 0 10px}
+.toc ol{list-style:none;margin:0;padding:0;border-left:1.5px solid var(--rule)}
+.toc li{margin:0}
+.toc a{display:block;padding:5px 0 5px 12px;margin-left:-1.5px;border-left:1.5px solid transparent;color:var(--mute);text-decoration:none;transition:color .2s,border-color .2s}
+.toc a:hover{color:var(--ink)}
+.toc a.on{color:var(--acc);border-left-color:var(--acc);font-weight:600}
+.toc small{display:block;font-size:10.5px;opacity:.8}
+}
+</style>
+<script>
+(function(){
+  var nav=document.querySelector('.toc'),ol=nav.querySelector('ol');
+  var hs=[].slice.call(document.querySelectorAll('main h2')).filter(function(h){return !h.closest('.comments')});
+  var links=hs.map(function(h,i){
+    if(!h.id)h.id='s'+(i+1);
+    var n=h.querySelector('.n'),t=h.cloneNode(true),x=t.querySelector('.n');if(x)x.remove();
+    var li=document.createElement('li'),a=document.createElement('a');a.href='#'+h.id;
+    a.innerHTML=(n?'<small>'+n.textContent+'</small>':'')+t.textContent.trim();
+    li.appendChild(a);ol.appendChild(li);return a;});
+  function upd(){var y=window.scrollY+120,k=-1;hs.forEach(function(h,i){if(h.getBoundingClientRect().top+window.scrollY<=y)k=i});
+    links.forEach(function(a,i){a.classList.toggle('on',i===k)});
+    if(k>=0){var a=links[k],top=a.offsetTop,nt=nav.scrollTop;if(top<nt||top>nt+nav.clientHeight-40)nav.scrollTop=top-60;}}
+  window.addEventListener('scroll',upd,{passive:true});upd();
+  document.documentElement.style.scrollBehavior='smooth';
+  hs.forEach(function(h){h.style.scrollMarginTop='24px'});
+})();
+</script>
 </body>
 </html>
