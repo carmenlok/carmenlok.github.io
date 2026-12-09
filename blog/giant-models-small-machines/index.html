@@ -83,7 +83,8 @@ td small{display:block;font-size:.85em;color:var(--mute);font-weight:400;white-s
 td.hf{color:var(--acc);font-weight:600}td.imp{font-weight:600;color:var(--ok,#1a7f4b)}td.na{color:var(--mute);font-style:italic}
 .pgt thead tr:nth-child(2) th{text-align:right}.pgt th.grp{text-align:center;border-bottom:1px solid var(--rule);color:var(--ink)}.pgt td.sep,.pgt tr:nth-child(2) th:nth-child(3){border-left:1px solid var(--rule)}.pgt small.ov{color:var(--bad);font-weight:600}.pgt td.num small a{color:var(--mute)}
 .pgt .big{display:block;font:700 24px/1.05 Inter,sans-serif;color:var(--bad);letter-spacing:-.01em}.pgt td.tb small.ov{font-size:.8em}
-.pgt td:first-child,.pgt th:first-child{position:sticky;left:0;background:var(--bg);z-index:1}.pgt{min-width:600px}
+.pgt td:first-child,.pgt th:first-child{position:sticky;left:0;background:var(--bg);z-index:1}.pgt{min-width:600px}.pgt td.hf small.mus{color:var(--mute);font-weight:400;white-space:nowrap}
+.cu{display:flex;gap:10px;margin:14px 0 12px}.cu div{flex:1;background:var(--panel);border-radius:12px;padding:10px 12px}.cu b{display:block;font:600 20px/1.1 Spectral,Georgia,serif;color:var(--acc)}.cu span{font-size:12px;color:var(--mute)}
 .tnote{font-size:12px;color:var(--mute);line-height:1.45;margin:-8px 0 16px}
 /* fig: playground */
 .pg .tr{height:28px}
@@ -175,12 +176,12 @@ footer{margin-top:40px;font-size:14px;color:var(--mute)}
 <thead><tr><th rowspan="2">Model</th><th rowspan="2">Memory</th><th rowspan="2">Model size</th><th rowspan="2">Too big</th><th colspan="2" class="grp">With Tricks</th><th colspan="2" class="grp">Best Public Alternative</th><th rowspan="2">Impact</th></tr>
 <tr><th>tok/s</th><th>KL</th><th>tok/s</th><th>KL</th></tr></thead>
 <tbody>
-<tr><td><b>GLM-5.3-Flash</b><small>DGX Spark + workstation CPU</small></td><td class="num">128 GB</td><td class="num">175 GB</td><td class="num tb"><span class="big">1.4×</span><small class="ov">too big</small></td><td class="num hf">38.9</td><td class="num">0.073</td><td class="num sep">29.9<small><a href="https://github.com/gitcommit90/glm-5.3-one-spark">EXL3 2-bit + DFlash2</a></small></td><td class="num">0.122*</td><td class="imp">1.3× faster<small>lower KL*</small></td></tr>
+<tr><td><b>GLM-5.3-Flash</b><small>DGX Spark + workstation CPU</small></td><td class="num">128 GB</td><td class="num">175 GB</td><td class="num tb"><span class="big">1.4×</span><small class="ov">too big</small></td><td class="num hf">38.9<small class="mus">2 users: 47.6</small><small class="mus">4 users: 50.5</small></td><td class="num">0.073</td><td class="num sep">29.9<small><a href="https://github.com/gitcommit90/glm-5.3-one-spark">EXL3 2-bit + DFlash2</a></small></td><td class="num">0.122*</td><td class="imp">1.3× faster<small>lower KL*</small></td></tr>
 <tr><td><b>DeepSeek-V4-Pro</b><small>2 × RTX PRO 6000 Max-Q</small></td><td class="num">448 GB</td><td class="num">852 GB</td><td class="num tb"><span class="big">1.9×</span><small class="ov">too big</small></td><td class="num hf">8.8</td><td class="num">0.023</td><td class="num sep">8.65<small><a href="https://github.com/ggml-org/llama.cpp/issues/22319#issuecomment-4433079927">4-bit, needs ~1 TB RAM</a></small></td><td class="num">—</td><td class="imp">¼ the RAM<small>at the same speed</small></td></tr>
 <tr><td><b>gpt-oss-120b</b><small>RTX 2080 gaming PC</small></td><td class="num">20 GB</td><td class="num">63 GB</td><td class="num tb"><span class="big">3.2×</span><small class="ov">too big</small></td><td class="num hf">3.73</td><td class="num">0.947</td><td class="num sep">2.19<small><a href="https://github.com/Helldez/BigMoeOnEdge">BigMoeOnEdge, top-2</a></small></td><td class="num">—</td><td class="imp">1.7× faster<small>same expert count</small></td></tr>
 <tr><td><b>Kimi K3</b><small>MacBook Air-class machine</small></td><td class="num">16 GB</td><td class="num">673 GB</td><td class="num tb"><span class="big">42×</span><small class="ov">too big</small></td><td class="num hf">0.069</td><td class="num">—</td><td class="na sep" colspan="2">no public run exists</td><td class="na">—</td></tr>
 </tbody></table></div>
-<p class="tnote">Single-user decode. KL = drift from the full model, lower is better; 0 = exact. Public numbers are the best published runs I could find on the same or the closest hardware; — = not published. *Measured on a different test set against BF16, so only roughly comparable. DeepSeek: the public run uses one RTX PRO 6000 but about 1 TB of RAM.</p>
+<p class="tnote">Single-user decode. KL = drift from the full model, lower is better; 0 = exact. Public numbers are the best published runs I could find on the same or the closest hardware; — = not published. *Measured on a different test set against BF16, so only roughly comparable. GLM 2 and 4 users: total tok/s with the split retuned per user count (top-4, an earlier build); more than 4 users not measured yet. DeepSeek: the public run uses one RTX PRO 6000 but about 1 TB of RAM.</p>
 
 <p>Each setup presents a different constraint. Some have spare CPU bandwidth. Some have limited GPU memory. Others must continually retrieve weights from storage.</p>
 <p>There is no universally optimal configuration. But there are four questions we can ask about every inference step:</p>
@@ -324,6 +325,7 @@ footer{margin-top:40px;font-size:14px;color:var(--mute)}
 <p>A static split is not always ideal. The best distribution depends on which experts are selected, the available bandwidth and the current workload.</p>
 <p>A simple balancing rule improved GLM throughput from 26.4 to 27.3 tokens/s without changing which experts were computed.</p>
 <p>The optimal split also changes with concurrency. The GPU/CPU distribution that worked well for one user performed poorly for four users.</p>
+
 
 <h3>Can some experts arrive late?</h3>
 <p>A more experimental question: what happens if we evaluate less influential experts asynchronously and incorporate their outputs one layer later?</p>
