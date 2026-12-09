@@ -162,13 +162,28 @@ weights = torch.exp(scores) / torch.exp(scores).sum()
 <li>It returns the weighted average of the value vectors, o = Σ pⱼ vⱼ.</li>
 </ol>
 <p>The first and third steps are matrix multiplications, which is exactly what GPU tensor cores are built for. The softmax in the middle is the only step that is not a matrix multiplication, and, as we will see in Section <a href="#s3-eng">3</a>, this makes it the hardest part to make fast.</p>
-<p>But why softmax and not something simpler? If we write down what the blending weights have to satisfy, there are four requirements. The weights should be non-negative, so that the output is a blend of values and not a cancellation. They should sum to one, so that the output stays on the same scale whether the context has 10 tokens or 100,000. They should preserve order, so that a higher score always means more weight. And they should be differentiable everywhere, so that every key gets a gradient during training.</p>
-<p>Taking the argmax fails the last requirement. Dividing the raw scores by their sum fails as soon as one score is negative. Exponentiating and then normalizing satisfies all four, and, as discussed above, it was already the standard choice for classifier outputs. So when Bahdanau et al. introduced attention for machine translation in 2014, they used softmax for the alignment weights, and the 2017 transformer kept it.</p>
-<p>(Keep the second requirement, "sum to one", in the back of your mind. It sounds like the most innocent of the four, and it is the one that causes the most trouble in Section <a href="#6-the-flaws-that-keep-needing-patches">4</a>.)</p>
-<p>The transformer did add one small but important detail to the score computation, which brings us to the next subsection.</p>
-<p class="st"><b>Recap:</b> attention weights must be positive, add up to one, keep the order and be smooth. Softmax is the simple function that does all four.</p>
+<p>But why softmax, and not something simpler? Go back to "it" in "The cat sat on the mat because it was tired". Attention gives each earlier word a relevance score, say <b>cat 2</b>, <b>mat 0.5</b> and <b>because −1</b>, and needs a rule that turns those scores into blending weights. Any rule we pick has to pass four checks:</p>
+<ol>
+<li><b>No negative weights.</b> "it" should be a mix of "cat" and "mat", not "cat minus because". A negative weight would subtract meaning.</li>
+<li><b>Weights add up to 100%.</b> That keeps "it" the same size whether it looks back at 10 words or 100,000.</li>
+<li><b>Higher score, more weight.</b> "cat" scored highest, so "cat" should get the most.</li>
+<li><b>Smooth.</b> Nudging a score should nudge its weight a little. If weights jump or freeze, training has nothing to learn from.</li>
+</ol>
+<p>Here are three candidate rules on the same three scores:</p>
+<div class="scroll"><table>
+<thead><tr><th>Rule</th><th>cat</th><th>mat</th><th>because</th><th>Result</th></tr></thead>
+<tbody>
+<tr><td>Pick the biggest (hard max)</td><td>100%</td><td>0%</td><td>0%</td><td>✗ Not smooth: "mat" and "because" get no signal to learn from</td></tr>
+<tr><td>Divide by the total (1.5)</td><td>133%</td><td>33%</td><td>−67%</td><td>✗ Negative weight, and one weight over 100%</td></tr>
+<tr><td><b>Softmax</b></td><td><b>78.6%</b></td><td><b>17.5%</b></td><td><b>3.9%</b></td><td>✓ Passes all four</td></tr>
+</tbody></table></div>
+<p>Softmax was also already the standard way to turn a classifier's scores into probabilities. So when Bahdanau et al. introduced attention for machine translation in 2014, they used softmax for the weights, and the 2017 transformer kept it, adding one small but important detail that the next subsection covers.</p>
+<p class="fn">Keep check 2, "add up to 100%", in mind. It sounds like the most innocent of the four, and it is the one that causes the most trouble in Section <a href="#6-the-flaws-that-keep-needing-patches">4</a>.</p>
+<p class="st"><b>Recap:</b> attention weights must be non-negative, add up to 100%, follow the scores and be smooth. Softmax is the simplest rule that passes all four.</p>
 <h3 id="3-the-d-keeping-softmax-out-of-saturatio">2.3 The √d: keeping softmax out of saturation</h3>
-<div id="s1-2"><p>Before we get to the √d, let's look at a knob you have probably already seen. Many chat apps and APIs have a setting called "temperature" that makes the model more predictable or more adventurous. It is a one-step tweak to softmax: divide all scores by a number T first. With our toy scores from Section <a href="#s1-1">1.2</a>:</p>
+<div id="s1-2"><p>Before we get to the √d, let's look at a knob you have probably already seen. Many chat apps and APIs have a setting called "temperature" that makes the model more predictable or more adventurous. It is a one-step tweak to softmax: divide all scores by a number T first.</p>
+<div class="formula" role="math" aria-label="softmax with temperature: e to the x i over T, divided by the sum over j of e to the x j over T">softmax(x<sub>i</sub>, T) = <span class="frac"><span>e<sup>x<sub>i</sub> / T</sup></span><span>Σ<sub>j</sub> e<sup>x<sub>j</sub> / T</sup></span></span></div>
+<p>T = 1 is plain softmax. With our toy scores from Section <a href="#s1-1">1.2</a>:</p>
 <div class="scroll"><table>
 <thead>
 <tr>
