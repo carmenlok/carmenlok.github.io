@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-<url><loc>https://carmenlok.com/</loc><lastmod>2026-12-02</lastmod></url>
-<url><loc>https://carmenlok.com/blog/giant-models-small-machines/</loc><lastmod>2026-12-02</lastmod></url>
+<url><loc>https://carmenlok.com/</loc><lastmod>2026-12-09</lastmod></url>
 <url><loc>https://carmenlok.com/blog/softmax-still-here/</loc><lastmod>2026-12-09</lastmod></url>
+<url><loc>https://carmenlok.com/blog/hidden-cost-of-large-models/</loc><lastmod>2026-12-09</lastmod></url>
+<url><loc>https://carmenlok.com/blog/giant-models-small-machines/</loc><lastmod>2026-12-09</lastmod></url>
+<url><loc>https://carmenlok.com/blog/bleu-a-chromaflair/</loc><lastmod>2026-12-08</lastmod></url>
 </urlset>
