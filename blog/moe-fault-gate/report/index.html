@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Controlled fault injection for a KL-based MoE quantization gate</title>
+<link rel="canonical" href="https://carmenlok.com/blog/moe-fault-gate/report/">
+<meta name="description" content="Technical report: controlled fault injection for a KL-based MoE quantization gate in vLLM (OLMoE, FP8).">
+<meta name="author" content="Carmen Lok">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,600;1,400&family=Inter:wght@400;500;600&family=JetBrains+Mono&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1018);--ink:light-dark(#14161c,#e8edf4);--mute:light-dark(#5b6372,#9aa6b8);--rule:light-dark(#e3e7ee,#233042);--acc:light-dark(#0a62c9,#5fb3ff);--panel:light-dark(#f4f7fb,#111a27)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 Inter,system-ui,sans-serif;overflow-x:clip}
+main{max-width:760px;margin:0 auto;padding:clamp(28px,5vw,64px) max(5vw,16px) 56px}
+.back{font-size:14px;margin:0 0 28px}
+h1,h2,h3{font-family:Spectral,Georgia,serif;font-weight:600;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,5vw,46px);line-height:1.12;letter-spacing:-.01em}
+h2{font-size:25px;line-height:1.2;margin:44px 0 10px}
+h3{font-size:20px;line-height:1.25;margin:32px 0 8px}
+.dek{font-family:Spectral,Georgia,serif;font-size:21px;line-height:1.45;color:var(--mute);margin:16px 0 0}
+.by{font-size:14px;color:var(--mute);margin:18px 0 0}
+p{margin:12px 0} ul{padding-left:1.2em} li{margin:4px 0}
+a{color:var(--acc);text-underline-offset:3px;overflow-wrap:anywhere}
+code{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:.86em;background:var(--panel);padding:1px 4px;border-radius:4px}
+pre{background:var(--panel);border-radius:8px;padding:14px 16px;overflow-x:auto;font-size:14px;line-height:1.5}
+pre code{background:none;padding:0;font-size:inherit}
+.tw{overflow-x:auto;margin:16px 0}
+table{border-collapse:collapse;font-size:14.5px;width:100%}
+th,td{text-align:left;padding:6px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600}
+footer{margin-top:56px;font-size:14px;color:var(--mute)}
+</style>
+</head>
+<body>
+<main>
+<p class="back"><a href="../">← Back to the post</a></p>
+<h1>Controlled fault injection for a KL-based MoE quantization gate</h1>
+<p class="by">Carmen Lok · December 2026 · code: <a href="https://github.com/whitebadlabs/moe-fault-gate">whitebadlabs/moe-fault-gate</a> (Apache-2.0) · proposed as vLLM PR #74068</p>
+<h2>1. Problem</h2>
+<p>Online-quantized MoE kernels in vLLM are checked by top-k token-set comparisons on a few greedy tokens (pass/fail, no notion of distance) and by GSM8K thresholds (minutes of GPU time, tolerance 0.08). Neither catches a small numerical regression. A quantized candidate also differs from BF16 by design (OLMoE FP8: KL 0.016 here), so a "no change from last build" check cannot say whether the quantization error itself moved. The goal was a cheap gate for that, and an honest measurement of what it can and cannot detect.</p>
+<h2>2. Method</h2>
+<p><strong>Eval set and reference.</strong> 64 chunks of 128 tokens (32 from vLLM docs, 32 from vLLM Python source; middle of each file, evenly spaced over sorted files), stored as token ids: 8,128 scored rows. <code>allenai/OLMoE-1B-7B-0125-Instruct</code> (64 experts, 8 active) is run once in BF16; for every row the reference keeps the top-16 ids and fp16 logprobs plus the true-token logprob (467 KB).</p>
+<p><strong>Scoring.</strong> A candidate is scored teacher-forced at exactly the reference top-16 ids plus the true next token (<code>prompt_logprob_token_ids</code>). Signals:</p>
+<ul>
+<li><code>kl</code>: mean KL(ref ‖ cand) over the top-16 plus one tail bucket per side</li>
+<li><code>dnll</code>: mean NLL(true token, cand) − NLL(true token, ref)</li>
+<li><code>top1_flip</code>: rate at which a different reference id comes first in the candidate (measured within the reference top-16 only)</li>
+<li><code>kl_p99</code>: 99th percentile of per-row KL</li>
+</ul>
+<p>Non-finite logprobs fail outright.</p>
+<p><strong>Known-good variants.</strong> For each candidate (bf16, fp8, fp8 per-block): same-process repeat, restart, <code>max_num_seqs=1</code>, reversed chunk order, <code>max_num_batched_tokens=256</code>, CUDA graphs, FlashInfer attention.</p>
+<p><strong>Bands.</strong> Expected value = base run. For each signal, <code>band = max(3 × median paired SE, 1.5 × max |delta|)</code> over the known-good variants, with deltas paired against the base run and SEs from a 2,000-sample chunk bootstrap (bit-identical pairs are left out of the SE median). A run fails if <code>|got − expected| &gt; band</code> on any signal. Bands are two-sided: a w2 scale error lowers dNLL while KL rises.</p>
+<p><strong>Faults.</strong> Injected into the live FP8 (per-tensor) model with <code>LLM.apply_model</code>, one at a time, seed 0:</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>kind</th>
+<th>change</th>
+<th>strengths</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>scale</td>
+<td>multiply the w2 (down-projection) weight scales of every expert in every layer</td>
+<td>×1.01, ×1.05, ×1.2</td>
+</tr>
+<tr>
+<td>drop</td>
+<td>zero the w2 weight scales of N random experts per layer</td>
+<td>N = 1, 4, 16</td>
+</tr>
+<tr>
+<td>router</td>
+<td>add N(0, (s·σ_W)²) noise to the router (gate) weights, σ_W = weight std</td>
+<td>s = 0.02, 0.1, 0.5</td>
+</tr>
+</tbody>
+</table></div>
+<p>Each fault is scored and its saved tensors are copied back. After all nine, a final clean pass is compared with the first: it was bit-identical on every GPU.</p>
+<h2>3. Setup</h2>
+<p>vLLM nightly 0.35.0rc1.dev879+g926d5b192 (H100 re-check: dev910+g807e9d0be), torch 2.14.0+cu130, Python 3.12.16, eager mode, <code>TRITON_ATTN</code> attention. Bands calibrated on NVIDIA GB10 (SM121) and carried unchanged to an RTX PRO 6000 Blackwell (SM120), an L4 (sm_89) and an H100 (sm_90). About 15 s per candidate after model load.</p>
+<h2>4. Results</h2>
+<p><strong>Known-good runs (false flags).</strong></p>
+<ul>
+<li>GB10 and SM120: 0/24 (8 per candidate, FlashInfer included). SM120 bf16 differs from the GB10 reference by KL 0.00037, 12% of its band.</li>
+<li>L4: bf16 and fp8 0/16 (fp8 per-block not applicable, see below).</li>
+<li>H100 at the final PR head: 0/8 per candidate; the largest band use by any known-good run was 66%.</li>
+</ul>
+<p><strong>Faults on FP8 (GB10; z = delta / paired SE).</strong> SM120, L4 and H100 caught the same 7 of 9.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>fault</th>
+<th>dKL (z)</th>
+<th>d dNLL (z)</th>
+<th>d top-1</th>
+<th>flagged by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>drop 1/layer</td>
+<td>+0.045 (+17)</td>
+<td>+0.024 (+3.8)</td>
+<td>+0.055</td>
+<td>all 4</td>
+</tr>
+<tr>
+<td>drop 4/layer</td>
+<td>+0.29 (+22)</td>
+<td>+0.14</td>
+<td>+0.17</td>
+<td>all 4</td>
+</tr>
+<tr>
+<td>drop 16/layer</td>
+<td>+1.00 (+17)</td>
+<td>+0.64</td>
+<td>+0.33</td>
+<td>all 4</td>
+</tr>
+<tr>
+<td>router 0.02</td>
+<td>+0.0005 (+1.5)</td>
+<td>−0.003</td>
+<td>+0.003</td>
+<td>none</td>
+</tr>
+<tr>
+<td>router 0.1</td>
+<td>+0.0069 (+12)</td>
+<td>−0.002</td>
+<td>+0.014</td>
+<td>KL, top-1, p99</td>
+</tr>
+<tr>
+<td>router 0.5</td>
+<td>+0.118 (+28)</td>
+<td>+0.034</td>
+<td>+0.111</td>
+<td>all 4</td>
+</tr>
+<tr>
+<td>scale ×1.01</td>
+<td>−0.00004</td>
+<td>−0.0036</td>
+<td>−0.0005</td>
+<td>none</td>
+</tr>
+<tr>
+<td>scale ×1.05</td>
+<td>+0.0034 (+7.7)</td>
+<td>−0.0092 (−2.9)</td>
+<td>+0.006</td>
+<td>KL, dNLL</td>
+</tr>
+<tr>
+<td>scale ×1.2</td>
+<td>+0.050 (+25)</td>
+<td>−0.020 (−3.3)</td>
+<td>+0.056</td>
+<td>all 4</td>
+</tr>
+</tbody>
+</table></div>
+<p>Storing top-8, 16, 32 or 64 gives the same 7/9; top-16 keeps 89% of the top-64 KL.</p>
+<p><strong>Misses.</strong> Router noise 0.02 and scale ×1.01 move KL less than a harmless batching change does. They are below the known-good floor, so no band that keeps 0 false flags can catch them on this eval set.</p>
+<p><strong>Kernel-path dependence.</strong> FP8 per-block expected values belong to DeepGEMM linears + DeepGEMM MoE with E8M0 scales. On H100, vLLM's default Triton MoE lands about 1 band low; on L4 (no DeepGEMM; Marlin/Triton block FP8) about 5 bands low. The candidate therefore pins <code>moe_backend=deep_gemm</code> and skips where DeepGEMM E8M0 is not in use. With that, H100 passes (KL 0.02195 vs 0.02166, band 0.00191).</p>
+<h2>5. Limitations and status</h2>
+<ul>
+<li>One small MoE model and one 8K-token, code-and-docs eval set.</li>
+<li>The detection floor is set by run-to-run variation across legitimate configurations, not by the metric; faults under it are invisible.</li>
+<li>Bands are per scheme and sometimes per kernel path; each new scheme, backend or GPU family may need recalibration.</li>
+<li>Only per-tensor FP8 was fault-tested (per-block has no <code>w2_weight_scale</code> parameter). MXFP4/MXFP8/NVFP4 were not run.</li>
+</ul>
+<p>The gate was proposed to vLLM as PR #74068 and discussed at the Quantization SIG; the maintenance cost of per-scheme bands is the main trade-off. A longer study of this kind of gate is in progress.</p>
+<h2>6. Reproduce</h2>
+<pre><code class="language-bash">pip install -r requirements.txt                          # vLLM nightly with prompt_logprob_token_ids
+pytest tests/test_kl_gate_utils.py tests/test_faults.py  # CPU
+pytest tests/test_gate_gpu.py                            # 3 candidates vs stored bands (GPU)
+python fault_gate.py score --quant fp8 --faults          # 9 faults + restore check
+# recalibrate: save base + variants with --out (see README), then
+python fault_gate.py bands --base runs/fp8_base.npz runs/fp8_{bs1,rev,mnbt,graph,fi,restart}.npz
+</code></pre>
+<p>The repo's GPU test and fault driver are standalone adaptations of the PR test and my calibration script. Their CPU tests pass; the GPU paths were not re-run after the move.</p>
+<footer>© 2026 Carmen Lok</footer>
+</main>
+</body>
+</html>
