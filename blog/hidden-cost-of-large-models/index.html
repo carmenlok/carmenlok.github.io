@@ -131,7 +131,7 @@ footer{margin-top:40px;font-size:14px;color:var(--mute)}
 <p class="dek">Recovering inference performance through better systems engineering.</p>
 <p class="meta">7 December 2026 · 3 min read</p>
 
-<p>I have a questionable hobby: running outrageously large language models on hardware that has absolutely no business running them.</p>
+<p>If you want to find a system&#39;s true limits, you don&#39;t test the happy path. You break it on purpose. My philosophy for performance engineering is simple: push the workload to the extreme until everything fails, then dial it back to find the Goldilocks zone. When optimizing LLM inference, that means going hardcore—like forcing a model 20–30x larger than available hardware RAM onto a single machine to expose every hidden bottleneck.</p>
 <p>The motivation behind <a href="https://github.com/whitebadlabs/HeteroFlash">HeteroFlash</a> is to understand how much of our hardware limitations are actually software limitations. Extreme resource constraints make otherwise overlooked inefficiencies much harder to ignore.</p>
 <p>One of these experiments led to an upstream optimization in llama.cpp, improving decoding performance by up to 6.8× without additional hardware or changes to model weights.</p>
 
