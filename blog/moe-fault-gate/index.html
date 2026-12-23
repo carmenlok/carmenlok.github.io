@@ -43,6 +43,7 @@ footer{margin-top:56px;font-size:14px;color:var(--mute)}
  main{max-width:none;padding-left:0;padding-right:0}
  .sn{float:right;clear:right;width:260px;margin:4px -300px 12px 0;padding:0 0 0 12px}
 }
+@media(min-width:1100px) and (max-width:1239px){.wrap{grid-template-columns:180px 600px 220px;gap:28px;justify-content:center;padding:0}main{max-width:none;padding-left:0;padding-right:0}.sn{float:right;clear:right;width:220px;margin:4px -248px 12px 0;padding:0 0 0 12px}}
 </style>
 </head>
 <body>
@@ -70,13 +71,13 @@ footer{margin-top:56px;font-size:14px;color:var(--mute)}
 
 <h2 id="measurement">The measurement</h2>
 <p>I froze 64 chunks of 128 tokens from vLLM's docs and Python source: 8,128 scored positions. OLMoE-1B-7B runs once in BF16, and I keep the top-16 token ids and their log-probabilities at every position. That is the reference.</p>
-<aside class="sn"><b>KL</b> (Kullback–Leibler divergence) measures how far the candidate's next-token probabilities have drifted from the reference's. 0 means identical. <b>dNLL</b> is the change in loss on the true next token; negative means the model became more confident in the right answer.</aside>
+<aside class="sn">KL here is truncated: it only sees the reference’s top 16 tokens plus the true one. A fault that only reshuffles probability among the remaining tokens could slip past it.</aside>
 <p>A candidate is scored teacher-forced at exactly those 16 ids plus the true next token. Four numbers come out: mean KL from the reference, the change in the true token's loss (dNLL), how often the reference's top-1 token loses first place, and the 99th percentile of per-token KL.</p>
 <p>The check takes about 15 seconds per candidate once the model is loaded.</p>
 
 <h2 id="breaking">Breaking it on purpose</h2>
 <p>I injected three kinds of fault into the live FP8 model, one at a time:</p>
-<aside class="sn"><b>w2</b> is the down-projection, the last matrix in each expert. Its FP8 scales turn the stored 8-bit numbers back into real values, so changing them changes the size of every expert's output.</aside>
+<aside class="sn">Only w2 was touched. Faults in the other two expert matrices pass through the activation function first, so their curves may not have the same shape.</aside>
 <ul>
 <li><strong>Scale.</strong> Multiply the FP8 scales of every expert's down-projection (w2) by 1.01, 1.05 or 1.2.</li>
 <li><strong>Drop.</strong> Zero the w2 scales of 1, 4 or 16 random experts per layer. Those experts still get tokens but return nothing.</li>
@@ -86,13 +87,13 @@ footer{margin-top:56px;font-size:14px;color:var(--mute)}
 
 <h2 id="noise">Where the noise floor comes from</h2>
 <p>A gate has to stay quiet when nothing is wrong. So before counting catches I measured how much the numbers move between correct runs: a restart, batch size one, reversed order, smaller prefill chunks, CUDA graphs, and a different attention backend.</p>
-<aside class="sn">0.0013 per position × 8,128 positions ≈ <b>11 nats</b>. A nat is the natural-log unit of information, so this is the total divergence a correct run may show.</aside>
+<aside class="sn">The floor is only as wide as the variations I tried. A change I left out, such as tensor parallelism or a different GPU count, could need a wider band.</aside>
 <p>That movement is the floor. For FP8 the KL band came out at 0.0013. Spread over 8,128 positions, that is about 11 nats of total divergence a correct run is allowed to have. Anything that fits inside that budget is invisible.</p>
 <p>The bands are two-sided, and that turned out to matter. A w2 scale of 1.05 pushes KL up but pushes the loss <em>down</em>: the true token gets a little more probability. A one-sided "is the loss worse?" check would have called that fault an improvement.</p>
 
 <h2 id="caught">What got caught</h2>
 <p>The same bands, calibrated once on an NVIDIA GB10, went unchanged to an RTX PRO 6000 Blackwell, an L4 and an H100. On every one:</p>
-<aside class="sn">The closest any correct run came to a false flag was on H100, at <b>66%</b> of its band.</aside>
+<aside class="sn">The closest any correct run came to a false flag was on H100, at 66% of its band. That is the thinnest margin, and a noisier setup could need its own calibration.</aside>
 <ul>
 <li>0 false flags on the correct runs</li>
 <li>7 of the 9 faults caught, the same 7 everywhere</li>
@@ -101,7 +102,7 @@ footer{margin-top:56px;font-size:14px;color:var(--mute)}
 
 <h2 id="limit">The real result is the detection limit</h2>
 <p>"7 of 9" depends on which strengths I happened to pick. A better question is: what is the smallest break this gate can see?</p>
-<aside class="sn">Fit KL = a · s<sup>b</sup> through the three strengths s, then solve for the s where KL equals the band. An exponent near 2 is what you expect for a small, smooth perturbation.</aside>
+<aside class="sn">Three strengths per fault is the minimum for a two-parameter fit with anything left to check it, so the limits below are estimates, not measured thresholds.</aside>
 <p>The three strengths per fault give a curve. KL grows almost exactly with the square of the fault size (an exponent of 1.9 for scale, 1.8 for router). Solve that curve for the band and you get the limit:</p>
 <ul>
 <li>a scale error of about <strong>3%</strong> on every expert</li>
@@ -115,7 +116,7 @@ footer{margin-top:56px;font-size:14px;color:var(--mute)}
 
 <h2 id="blind">What this gate cannot see yet</h2>
 <p>Every fault I injected was uniform: every expert, every layer. Real kernel bugs rarely are. They hit one layer, one tile shape, one batch size.</p>
-<aside class="sn">11 nats ÷ (1% × 8,128 positions) ≈ <b>0.13 nats</b> per affected position before the mean moves past the band.</aside>
+<aside class="sn">This assumes the fault adds the same amount at every affected position. A fault that spikes a few positions hard is what the p99 is for, and that is still untested.</aside>
 <p>A local bug is much harder for a mean to see. With an 11-nat budget, a fault that touches 1% of positions has to add more than 0.13 nats to each of them before the mean notices. The p99 signal is there for exactly this case, but I have not tested it on a local fault.</p>
 <p>The same goes for kernel paths. FP8 per-block values only hold for DeepGEMM with power-of-two scales. On H100's default MoE kernel they landed about one band off, and about five on L4. So that case pins its backend.</p>
 
