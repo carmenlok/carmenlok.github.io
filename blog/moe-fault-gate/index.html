@@ -12,151 +12,139 @@
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1018);--ink:light-dark(#14161c,#e8edf4);--mute:light-dark(#5b6372,#9aa6b8);--rule:light-dark(#e3e7ee,#233042);--acc:light-dark(#0a62c9,#5fb3ff);--panel:light-dark(#f4f7fb,#111a27)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 Inter,system-ui,sans-serif;overflow-x:clip}
-main{max-width:760px;margin:0 auto;padding:clamp(28px,5vw,64px) max(5vw,16px) 56px}
-.back{font-size:14px;margin:0 0 28px}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 Inter,system-ui,sans-serif;overflow-x:clip}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr);max-width:1240px;margin:0 auto}
+main{width:100%;max-width:680px;margin:0 auto;padding:clamp(24px,4vw,48px) max(5vw,16px) 56px}
+.back{font-size:14px;margin:0 0 24px}
 h1,h2,h3{font-family:Spectral,Georgia,serif;font-weight:600;text-wrap:balance;margin:0}
-h1{font-size:clamp(32px,5vw,46px);line-height:1.12;letter-spacing:-.01em}
-h2{font-size:25px;line-height:1.2;margin:44px 0 10px}
-h3{font-size:20px;line-height:1.25;margin:32px 0 8px}
-.dek{font-family:Spectral,Georgia,serif;font-size:21px;line-height:1.45;color:var(--mute);margin:16px 0 0}
-.by{font-size:14px;color:var(--mute);margin:18px 0 0}
+h1{font-size:clamp(26px,3.4vw,34px);line-height:1.15;letter-spacing:-.005em}
+h2{font-size:22px;line-height:1.25;margin:40px 0 8px}
+.dek{font-family:Spectral,Georgia,serif;font-size:18px;line-height:1.45;color:var(--mute);margin:10px 0 0}
+.meta{font-size:13px;color:var(--mute);margin:14px 0 28px;padding-bottom:20px;border-bottom:1px solid var(--rule)}
 p{margin:12px 0} ul{padding-left:1.2em} li{margin:4px 0}
 a{color:var(--acc);text-underline-offset:3px;overflow-wrap:anywhere}
-code{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:.86em;background:var(--panel);padding:1px 4px;border-radius:4px}
-pre{background:var(--panel);border-radius:8px;padding:14px 16px;overflow-x:auto;font-size:14px;line-height:1.5}
-pre code{background:none;padding:0;font-size:inherit}
-.tw{overflow-x:auto;margin:16px 0}
-table{border-collapse:collapse;font-size:14.5px;width:100%}
-th,td{text-align:left;padding:6px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
-th{font-weight:600}
+.sn{display:block;font-size:13px;line-height:1.5;color:var(--mute);margin:10px 0 14px;padding:2px 0 2px 12px;border-left:2px solid var(--rule)}
+.sn b{color:var(--ink);font-weight:600}
+.toc{display:flex;gap:4px;overflow-x:auto;padding:10px max(5vw,16px);font:500 13px/1.35 Inter,sans-serif;border-bottom:1px solid var(--rule)}
+.toc a{flex:none;color:var(--mute);text-decoration:none;padding:6px 10px;border-radius:6px}
+.toc a:hover,.toc a:focus-visible,.toc a.on{color:var(--acc);background:var(--panel)}
+.toc-h{display:none}
 footer{margin-top:56px;font-size:14px;color:var(--mute)}
+@media(min-width:960px){
+ .wrap{grid-template-columns:210px minmax(0,1fr);gap:24px;padding:0 24px}
+ main{margin:0}
+ .toc{position:sticky;top:0;align-self:start;max-height:100vh;overflow-y:auto;flex-direction:column;border:0;padding:56px 12px 24px 0}
+ .toc a{flex:initial;white-space:normal;font-weight:400;padding:5px 10px}.toc a.on{font-weight:600}
+ .toc-h{display:block;margin:0 0 8px 10px;font:600 12px Inter,sans-serif;color:var(--mute)}
+}
+@media(min-width:1240px){
+ .wrap{grid-template-columns:210px 640px 260px;gap:40px;justify-content:center}
+ main{max-width:none;padding-left:0;padding-right:0}
+ .sn{float:right;clear:right;width:260px;margin:4px -300px 12px 0;padding:0 0 0 12px}
+}
 </style>
 </head>
 <body>
+<div class="wrap">
+<nav class="toc" aria-label="Contents"><p class="toc-h">Contents</p>
+<a href="#measurement">The measurement</a>
+<a href="#breaking">Breaking it on purpose</a>
+<a href="#noise">Where the noise floor comes from</a>
+<a href="#caught">What got caught</a>
+<a href="#limit">The detection limit</a>
+<a href="#loss">Why a scale error can lower the loss</a>
+<a href="#blind">What the gate cannot see yet</a>
+<a href="#convince">What would convince me more</a>
+<a href="#status">Status</a>
+<a href="#beyond">Beyond vLLM</a>
+</nav>
 <main>
 <p class="back"><a href="/">← Carmen Lok</a></p>
 <h1>How Much Can You Break an MoE Before a Gate Catches It?</h1>
-<p class="dek">Fault-Injection Testing for Quantized MoE Kernels</p>
-<p class="by">Carmen Lok · December 2026</p>
-<p>If an FP8 Mixture-of-Experts kernel in vLLM got a little bit wrong, would any
-test notice?</p>
-<p>Mostly, no. The usual checks compare the top few tokens on a handful of greedy
-steps, or run GSM8K with a loose threshold. The first has no sense of distance.
-The second takes minutes of GPU time. And a quantized model is supposed to
-differ from BF16. OLMoE in FP8 sits at a KL of about 0.016 from its BF16 self.
-So "is it the same as before?" is the wrong question. The right one is "did the
-quantization error move, and by how much?"</p>
-<p>So I built a gate for that, then broke the model in known ways to find out
-exactly how small a break it can see.</p>
-<h2>The measurement</h2>
-<p>I froze 64 chunks of 128 tokens from vLLM's docs and Python source: 8,128
-scored positions. OLMoE-1B-7B runs once in BF16, and I keep the top-16 token
-ids and their log-probabilities at every position. That is the reference.</p>
-<p>A candidate is scored teacher-forced at exactly those 16 ids plus the true next
-token. Four numbers come out: mean KL from the reference, the change in the true
-token's loss (dNLL), how often the reference's top-1 token loses first place,
-and the 99th percentile of per-token KL.</p>
+<p class="dek">Fault-injection testing for quantized MoE kernels</p>
+<p class="meta">15 December 2026 · 6 min read</p>
+<p>If an FP8 Mixture-of-Experts kernel in vLLM got a little bit wrong, would any test notice?</p>
+<p>Mostly, no. The usual checks compare the top few tokens on a handful of greedy steps, or run GSM8K with a loose threshold. The first has no sense of distance. The second takes minutes of GPU time. And a quantized model is supposed to differ from BF16. OLMoE in FP8 sits at a KL of about 0.016 from its BF16 self. So "is it the same as before?" is the wrong question. The right one is "did the quantization error move, and by how much?"</p>
+<p>So I built a gate for that, then broke the model in known ways to find out exactly how small a break it can see.</p>
+
+<h2 id="measurement">The measurement</h2>
+<p>I froze 64 chunks of 128 tokens from vLLM's docs and Python source: 8,128 scored positions. OLMoE-1B-7B runs once in BF16, and I keep the top-16 token ids and their log-probabilities at every position. That is the reference.</p>
+<aside class="sn"><b>KL</b> (Kullback–Leibler divergence) measures how far the candidate's next-token probabilities have drifted from the reference's. 0 means identical. <b>dNLL</b> is the change in loss on the true next token; negative means the model became more confident in the right answer.</aside>
+<p>A candidate is scored teacher-forced at exactly those 16 ids plus the true next token. Four numbers come out: mean KL from the reference, the change in the true token's loss (dNLL), how often the reference's top-1 token loses first place, and the 99th percentile of per-token KL.</p>
 <p>The check takes about 15 seconds per candidate once the model is loaded.</p>
-<h2>Breaking it on purpose</h2>
+
+<h2 id="breaking">Breaking it on purpose</h2>
 <p>I injected three kinds of fault into the live FP8 model, one at a time:</p>
+<aside class="sn"><b>w2</b> is the down-projection, the last matrix in each expert. Its FP8 scales turn the stored 8-bit numbers back into real values, so changing them changes the size of every expert's output.</aside>
 <ul>
-<li><strong>Scale.</strong> Multiply the FP8 scales of every expert's down-projection (w2) by
-  1.01, 1.05 or 1.2.</li>
-<li><strong>Drop.</strong> Zero the w2 scales of 1, 4 or 16 random experts per layer. Those
-  experts still get tokens but return nothing.</li>
-<li><strong>Router.</strong> Add Gaussian noise to the router weights, at 0.02, 0.1 or 0.5
-  times the weight's own standard deviation.</li>
+<li><strong>Scale.</strong> Multiply the FP8 scales of every expert's down-projection (w2) by 1.01, 1.05 or 1.2.</li>
+<li><strong>Drop.</strong> Zero the w2 scales of 1, 4 or 16 random experts per layer. Those experts still get tokens but return nothing.</li>
+<li><strong>Router.</strong> Add Gaussian noise to the router weights, at 0.02, 0.1 or 0.5 times the weight's own standard deviation.</li>
 </ul>
-<p>After each fault I copied the original weights back. After all nine, a clean
-run was bit-identical to the first, so no fault leaked into the next.</p>
-<h2>Where the noise floor comes from</h2>
-<p>A gate has to stay quiet when nothing is wrong. So before counting catches I
-measured how much the numbers move between correct runs: a restart, batch size
-one, reversed order, smaller prefill chunks, CUDA graphs, and a different
-attention backend.</p>
-<p>That movement is the floor. For FP8 the KL band came out at 0.0013. Spread over
-8,128 positions, that is about 11 nats of total divergence a correct run is
-allowed to have. Anything that fits inside that budget is invisible.</p>
-<p>The bands are two-sided, and that turned out to matter. A w2 scale of 1.05
-pushes KL up but pushes the loss <em>down</em>: the true token gets a little more
-probability. A one-sided "is the loss worse?" check would have called that
-fault an improvement.</p>
-<h2>What got caught</h2>
-<p>The same bands, calibrated once on an NVIDIA GB10, went unchanged to an RTX PRO
-6000 Blackwell, an L4 and an H100. On every one:</p>
+<p>After each fault I copied the original weights back. After all nine, a clean run was bit-identical to the first, so no fault leaked into the next.</p>
+
+<h2 id="noise">Where the noise floor comes from</h2>
+<p>A gate has to stay quiet when nothing is wrong. So before counting catches I measured how much the numbers move between correct runs: a restart, batch size one, reversed order, smaller prefill chunks, CUDA graphs, and a different attention backend.</p>
+<aside class="sn">0.0013 per position × 8,128 positions ≈ <b>11 nats</b>. A nat is the natural-log unit of information, so this is the total divergence a correct run may show.</aside>
+<p>That movement is the floor. For FP8 the KL band came out at 0.0013. Spread over 8,128 positions, that is about 11 nats of total divergence a correct run is allowed to have. Anything that fits inside that budget is invisible.</p>
+<p>The bands are two-sided, and that turned out to matter. A w2 scale of 1.05 pushes KL up but pushes the loss <em>down</em>: the true token gets a little more probability. A one-sided "is the loss worse?" check would have called that fault an improvement.</p>
+
+<h2 id="caught">What got caught</h2>
+<p>The same bands, calibrated once on an NVIDIA GB10, went unchanged to an RTX PRO 6000 Blackwell, an L4 and an H100. On every one:</p>
+<aside class="sn">The closest any correct run came to a false flag was on H100, at <b>66%</b> of its band.</aside>
 <ul>
-<li>0 false flags on the correct runs (on H100, the closest any came was 66% of its band)</li>
+<li>0 false flags on the correct runs</li>
 <li>7 of the 9 faults caught, the same 7 everywhere</li>
 </ul>
-<p>Dropping a single expert per layer, 1 of 64, moved KL to 34 times its band.
-Losing an expert is loud. Router noise at 0.1 and a 5% scale error were
-quieter, but still well clear.</p>
-<h2>The real result is the detection limit</h2>
-<p>"7 of 9" depends on which strengths I happened to pick. A better question is:
-what is the smallest break this gate can see?</p>
-<p>The three strengths per fault give a curve. KL grows almost exactly with the
-square of the fault size (an exponent of 1.9 for scale, 1.8 for router). Solve
-that curve for the band and you get the limit:</p>
+<p>Dropping a single expert per layer, 1 of 64, moved KL to 34 times its band. Losing an expert is loud. Router noise at 0.1 and a 5% scale error were quieter, but still well clear.</p>
+
+<h2 id="limit">The real result is the detection limit</h2>
+<p>"7 of 9" depends on which strengths I happened to pick. A better question is: what is the smallest break this gate can see?</p>
+<aside class="sn">Fit KL = a · s<sup>b</sup> through the three strengths s, then solve for the s where KL equals the band. An exponent near 2 is what you expect for a small, smooth perturbation.</aside>
+<p>The three strengths per fault give a curve. KL grows almost exactly with the square of the fault size (an exponent of 1.9 for scale, 1.8 for router). Solve that curve for the band and you get the limit:</p>
 <ul>
 <li>a scale error of about <strong>3%</strong> on every expert</li>
 <li>router noise of about <strong>0.04</strong> of the weight's standard deviation</li>
 </ul>
-<p>The curve also explains the two misses. It predicts router noise of 0.02 should
-move KL by 0.0004. The measured move was 0.0005. The 1.01 scale lands under
-0.0001. Both sit below what a harmless batching change does, so no band that
-keeps zero false flags could catch them. These are not unlucky misses. They are
-at least two and a half times below the floor.</p>
-<h2>Why a scale error can lower the loss</h2>
-<p>The odd one deserves a closer look. Making every expert's output 5% louder
-raises KL but makes the model <em>more</em> confident in the right token.</p>
-<p>My guess is that a louder MoE output sharpens the final distribution. When the
-model already ranks the right token first, sharpening helps it. FP8 itself
-shows the same sign: its loss is slightly <em>lower</em> than BF16's (dNLL −0.008)
-while its KL is 0.016. I haven't tested this yet. If it holds, any accuracy
-benchmark that only checks "did the score drop?" is blind to a whole class of
-scale bugs.</p>
-<h2>What this gate cannot see yet</h2>
-<p>Every fault I injected was uniform: every expert, every layer. Real kernel bugs
-rarely are. They hit one layer, one tile shape, one batch size.</p>
-<p>A local bug is much harder for a mean to see. With an 11-nat budget, a fault
-that touches 1% of positions has to add more than 0.13 nats to each of them
-before the mean notices. The p99 signal is there for exactly this case, but I
-have not tested it on a local fault.</p>
-<p>The same goes for kernel paths. FP8 per-block values only hold for DeepGEMM with
-power-of-two scales. On H100's default MoE kernel they landed about one band
-off, and about five on L4. So that case pins its backend.</p>
-<h2>What would convince me more</h2>
+<p>The curve also explains the two misses. It predicts router noise of 0.02 should move KL by 0.0004. The measured move was 0.0005. The 1.01 scale lands under 0.0001. Both sit below what a harmless batching change does, so no band that keeps zero false flags could catch them. These are not unlucky misses. They are at least two and a half times below the floor.</p>
+
+<h2 id="loss">Why a scale error can lower the loss</h2>
+<p>The odd one deserves a closer look. Making every expert's output 5% louder raises KL but makes the model <em>more</em> confident in the right token.</p>
+<p>My guess is that a louder MoE output sharpens the final distribution. When the model already ranks the right token first, sharpening helps it. FP8 itself shows the same sign: its loss is slightly <em>lower</em> than BF16's (dNLL −0.008) while its KL is 0.016. I haven't tested this yet. If it holds, any accuracy benchmark that only checks "did the score drop?" is blind to a whole class of scale bugs.</p>
+
+<h2 id="blind">What this gate cannot see yet</h2>
+<p>Every fault I injected was uniform: every expert, every layer. Real kernel bugs rarely are. They hit one layer, one tile shape, one batch size.</p>
+<aside class="sn">11 nats ÷ (1% × 8,128 positions) ≈ <b>0.13 nats</b> per affected position before the mean moves past the band.</aside>
+<p>A local bug is much harder for a mean to see. With an 11-nat budget, a fault that touches 1% of positions has to add more than 0.13 nats to each of them before the mean notices. The p99 signal is there for exactly this case, but I have not tested it on a local fault.</p>
+<p>The same goes for kernel paths. FP8 per-block values only hold for DeepGEMM with power-of-two scales. On H100's default MoE kernel they landed about one band off, and about five on L4. So that case pins its backend.</p>
+
+<h2 id="convince">What would convince me more</h2>
 <ul>
-<li>Running vLLM's own top-k check and GSM8K on the same nine faults, to show
-  what they miss rather than claim it.</li>
+<li>Running vLLM's own top-k check and GSM8K on the same nine faults, to show what they miss rather than claim it.</li>
 <li>Faults placed in one layer or one expert, to test the p99 signal.</li>
-<li>A real bug: revert an old fused-MoE fix from vLLM's history and see whether
-  the gate catches what shipped.</li>
+<li>A real bug: revert an old fused-MoE fix from vLLM's history and see whether the gate catches what shipped.</li>
 </ul>
-<h2>Status</h2>
-<p>I proposed this to vLLM as a correctness gate for quantized MoE kernels
-(<a href="https://github.com/vllm-project/vllm/pull/74068">PR #74068</a>) and discussed it at
-the Quantization SIG. Caveats to keep in mind:</p>
+
+<h2 id="status">Status</h2>
+<p>I proposed this to vLLM as a correctness gate for quantized MoE kernels (<a href="https://github.com/vllm-project/vllm/pull/74068">PR #74068</a>) and discussed it at the Quantization SIG. Caveats to keep in mind:</p>
 <ul>
-<li>Bands are calibrated per quantization scheme, and sometimes per kernel path,
-  so they need recalibrating when kernels change.</li>
+<li>Bands are calibrated per quantization scheme, and sometimes per kernel path, so they need recalibrating when kernels change.</li>
 <li>It was tested on one small MoE model, OLMoE.</li>
-<li>vLLM's existing evals already cover broad accuracy; this gate is aimed at
-  small numerical regressions they can miss.</li>
+<li>vLLM's existing evals already cover broad accuracy; this gate is aimed at small numerical regressions they can miss.</li>
 </ul>
-<h2>Why I care about this beyond vLLM</h2>
-<p>The method is the part I keep: put a known change into a model, measure
-whether you see it, and find the size where you stop seeing it. That last
-number is the one that matters, and it is set by run-to-run noise, not by the
-metric.</p>
-<p>That is how I would want to test an interpretability tool too. If a probe
-claims to find something, plant that something at decreasing strengths and
-report where the probe goes blind.</p>
-<p>The code, the bands and the reference are on GitHub:
-https://github.com/whitebadlabs/moe-fault-gate. The full numbers are in the
-<a href="moe-fault-gate.pdf">technical report</a>.</p>
+
+<h2 id="beyond">Why I care about this beyond vLLM</h2>
+<p>The method is the part I keep: put a known change into a model, measure whether you see it, and find the size where you stop seeing it. That last number is the one that matters, and it is set by run-to-run noise, not by the metric.</p>
+<p>That is how I would want to test an interpretability tool too. If a probe claims to find something, plant that something at decreasing strengths and report where the probe goes blind.</p>
+<p>The code, the bands and the reference are <a href="https://github.com/whitebadlabs/moe-fault-gate">on GitHub</a>. The full numbers are in the <a href="moe-fault-gate.pdf">technical report</a>.</p>
 <footer>© 2026 Carmen Lok</footer>
 </main>
+</div>
+<script>
+{const links=[...document.querySelectorAll('.toc a')],map=new Map(links.map(a=>[a.getAttribute('href').slice(1),a]));
+const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){links.forEach(a=>a.classList.remove('on'));const a=map.get(e.target.id);if(a)a.classList.add('on')}},{rootMargin:'0px 0px -70% 0px'});
+document.querySelectorAll('main h2[id]').forEach(h=>io.observe(h))}
+</script>
 </body>
 </html>
