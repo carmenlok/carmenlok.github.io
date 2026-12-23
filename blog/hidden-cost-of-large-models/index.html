@@ -137,7 +137,7 @@ footer{margin-top:40px;font-size:14px;color:var(--mute)}
 
 <h2>Where the performance went</h2>
 <p>While running DeepSeek-V4-Pro on a workstation with insufficient memory to hold the model, I noticed that expert loading was utilizing only around 21% of the storage array's measured bandwidth.</p>
-<aside class="sn"><b>Mixture-of-experts (MoE)</b>: the model is split into many “experts”, and a small router picks a few for each token. Every expert must be stored, but only a few run per token.</aside>
+<aside class="sn"><b>Mixture-of-experts (MoE)</b>: each MLP (feed-forward) layer is split into many “experts”, and a small router picks a few for each token. Every expert must be stored, but only a few run per token.</aside>
 <p>Mixture-of-experts (MoE) models activate only a subset of their experts at a time. When the required experts are not resident in memory, their weights must be retrieved from storage.</p>
 <aside class="sn"><b>Page fault</b>: the program touches memory the OS hasn’t loaded yet, so the OS pauses it and reads the data from disk (a “major” fault).<br><b>Page cache</b>: the copy of recently read file data the OS keeps in RAM.<br><b>Lock contention</b>: threads waiting in line for the same lock instead of working.</aside>
 <p>Profiling revealed hundreds of major page faults per generated token and significant lock contention in the Linux page cache. Increasing the number of reader threads only made the contention worse.</p>
