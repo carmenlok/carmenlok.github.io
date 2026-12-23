@@ -122,7 +122,7 @@ figcaption{font-size:13px;color:var(--mute);margin-top:14px;line-height:1.5}
 .refs{margin-top:48px;padding-top:18px;border-top:1px solid var(--rule);font-size:14px;color:var(--mute)}
 footer{margin-top:40px;font-size:14px;color:var(--mute)}
 </style>
-<style>/* blog format, matches moe-fault-gate */h1{font-size:clamp(26px,3.4vw,34px)!important;line-height:1.15!important;letter-spacing:-.005em}h2{font-size:22px!important;line-height:1.25!important;margin:40px 0 8px!important}.dek{font-style:normal!important;font-size:18px!important;line-height:1.45!important;margin:10px 0 0!important}.meta{font:13px/1.5 Inter,system-ui,sans-serif!important;color:var(--mute);margin:14px 0 28px!important;padding-bottom:20px;border-bottom:1px solid var(--rule)}body{font-size:16px!important}</style>
+<style>/* blog format, matches moe-fault-gate */.sn{display:block;font:13px/1.5 Inter,system-ui,sans-serif;color:var(--mute);margin:10px 0 14px;padding:2px 0 2px 12px;border-left:2px solid var(--rule)}.sn b{color:var(--ink);font-weight:600}@media(min-width:1280px){.sn{float:right;clear:right;width:240px;margin:4px -280px 12px 0;padding:0 0 0 12px}}h1{font-size:clamp(26px,3.4vw,34px)!important;line-height:1.15!important;letter-spacing:-.005em}h2{font-size:22px!important;line-height:1.25!important;margin:40px 0 8px!important}.dek{font-style:normal!important;font-size:18px!important;line-height:1.45!important;margin:10px 0 0!important}.meta{font:13px/1.5 Inter,system-ui,sans-serif!important;color:var(--mute);margin:14px 0 28px!important;padding-bottom:20px;border-bottom:1px solid var(--rule)}body{font-size:16px!important}</style>
 </head>
 <body>
 <main>
@@ -137,7 +137,9 @@ footer{margin-top:40px;font-size:14px;color:var(--mute)}
 
 <h2>Where the performance went</h2>
 <p>While running DeepSeek-V4-Pro on a workstation with insufficient memory to hold the model, I noticed that expert loading was utilizing only around 21% of the storage array's measured bandwidth.</p>
+<aside class="sn"><b>Mixture-of-experts (MoE)</b>: the model is split into many “experts”, and a small router picks a few for each token. Every expert must be stored, but only a few run per token.</aside>
 <p>Mixture-of-experts (MoE) models activate only a subset of their experts at a time. When the required experts are not resident in memory, their weights must be retrieved from storage.</p>
+<aside class="sn"><b>Page fault</b>: the program touches memory the OS hasn’t loaded yet, so the OS pauses it and reads the data from disk (a “major” fault).<br><b>Page cache</b>: the copy of recently read file data the OS keeps in RAM.<br><b>Lock contention</b>: threads waiting in line for the same lock instead of working.</aside>
 <p>Profiling revealed hundreds of major page faults per generated token and significant lock contention in the Linux page cache. Increasing the number of reader threads only made the contention worse.</p>
 <p>The problem wasn't simply how fast the hardware could move data, but how efficiently the software was accessing it.</p>
 
@@ -156,6 +158,7 @@ footer{margin-top:40px;font-size:14px;color:var(--mute)}
 </figure>
 
 <h2>Rethinking how data moves</h2>
+<aside class="sn"><b>Memory-mapped file</b>: a file that appears as memory; the OS loads each piece on first touch, through page faults.<br><b>O_DIRECT</b>: a flag that reads from disk straight into your own buffer, skipping the page cache.<br><b>Pinned memory</b>: RAM the OS won’t move or swap out, so the GPU can copy from it directly and fast.</aside>
 <p>Instead of relying on memory-mapped page faults to retrieve expert weights, I implemented parallel direct I/O (<code>O_DIRECT</code>), reading missing experts directly into pinned host memory for GPU uploads.</p>
 <p>By bypassing the operating system's page cache, effective storage throughput more than doubled, while major page faults dropped to approximately one per token in the measured workload.</p>
 <p>The model weights, expert routing, and computation remained unchanged. The optimization was entirely in the data-loading path.</p>
@@ -187,6 +190,7 @@ footer{margin-top:40px;font-size:14px;color:var(--mute)}
 
 <h2>More from the same hardware</h2>
 <p>The implementation was tested across multiple models, quantization formats, and hardware configurations, from a dual-GPU workstation to a DGX Spark and an older RTX 2080.</p>
+<aside class="sn"><b>Decoding</b>: generating the answer one token at a time, measured in tokens per second.<br><b>KL divergence</b>: how far the output probabilities drift from the original run. Near zero means the model behaves the same.</aside>
 <p>The largest improvement was observed on the memory-constrained DGX Spark, where decoding became 6.8× faster. Correctness tests showed negligible KL divergence and identical top-token predictions across the tested configurations.</p>
 <p class="punch">No additional GPUs. No further quantization. Just better utilization of existing resources.</p>
 
@@ -214,6 +218,7 @@ footer{margin-top:40px;font-size:14px;color:var(--mute)}
 
 <h2>From experiment to upstream</h2>
 <p>I submitted the implementation and benchmark results in <a href="https://github.com/ggml-org/llama.cpp/pull/33490">llama.cpp #33490</a>.</p>
+<aside class="sn"><b>Prompt processing</b> (prefill): reading the whole input prompt before the first output token appears.<br><b>Staging memory</b>: the pinned buffer data passes through on its way to the GPU.</aside>
 <p>Maintainer am17an independently reproduced the results and built on my implementation by pipelining disk reads and GPU uploads, further improving prompt processing while reducing pinned staging memory by 87.5%.</p>
 <p>The resulting <a href="https://github.com/ggml-org/llama.cpp/pull/33698">PR #33698</a> was merged on December 6, 2026, with automatic activation under memory-constrained conditions.</p>
 <p>What began as an experiment on constrained hardware became an optimization available to the broader llama.cpp community.</p>
@@ -238,6 +243,7 @@ footer{margin-top:40px;font-size:14px;color:var(--mute)}
 
 <h2>Not all optimizations are universal</h2>
 <p>Direct I/O introduces its own trade-offs. When frequently accessed experts already reside in RAM, bypassing the page cache can actually make inference slower.</p>
+<aside class="sn"><b>Cold cache</b>: the page cache doesn’t yet hold the data you need, so the first reads all go to disk.</aside>
 <p>Subsequent experiments also revealed that switching between direct I/O during prefill and memory-mapped access during decoding is not a straightforward solution: bypassing the page cache during prefill leaves it cold for decoding.</p>
 <p>The next challenge is understanding when to use each strategy.</p>
 
