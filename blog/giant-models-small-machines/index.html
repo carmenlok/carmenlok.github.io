@@ -73,6 +73,8 @@ figcaption{font-size:13px;color:var(--mute);margin-top:14px;line-height:1.5}
 .tr span{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:12px;color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums}
 
 .tbl{overflow-x:auto;margin:16px 0 20px;-webkit-overflow-scrolling:touch}
+@media(min-width:900px){.tbl.wide{margin-right:calc(-1 * min(340px, 50vw - 380px - 8px))}}
+@media(min-width:900px) and (max-width:1179px){.tbl.wide{margin-left:calc(-1 * min(160px, 50vw - 380px - 8px))}}
 table{border-collapse:collapse;width:100%;font-size:13px;line-height:1.35}
 th{text-align:left;font-weight:600;font-size:12px;color:var(--mute);padding:6px 10px;border-bottom:1.5px solid var(--rule);vertical-align:bottom}
 td{padding:8px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
@@ -172,7 +174,7 @@ footer{margin-top:40px;font-size:14px;color:var(--mute)}
 <p>Over the past month, I have been experimenting with increasingly unreasonable hardware configurations through <a href="https://github.com/whitebadlabs/HeteroFlash">HeteroFlash</a>. This post summarizes the techniques that worked, the ones that didn't, and how to decide which ones are worth adopting.</p>
 
 <h2>The playground</h2>
-<div class="tbl"><table class="pgt">
+<div class="tbl wide"><table class="pgt">
 <thead><tr><th rowspan="2">Model</th><th rowspan="2">Memory</th><th rowspan="2">Model size</th><th rowspan="2">Too big</th><th colspan="2" class="grp">With Tricks</th><th colspan="2" class="grp">Best Public Alternative</th><th rowspan="2">Impact</th></tr>
 <tr><th>tok/s</th><th>KL</th><th>tok/s</th><th>KL</th></tr></thead>
 <tbody>
