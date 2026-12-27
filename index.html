@@ -156,6 +156,12 @@
   ul.log .sup { display: block; margin-top: 2px; font-size: 13px; color: var(--muted); }
   ul.work li { grid-template-columns: 128px 1fr; }
   @media (max-width: 600px) { ul.log li, ul.work li { grid-template-columns: 1fr; gap: 0; } }
+  .life { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 32px; }
+  .life h3 { font-family: Inter, sans-serif; font-size: 13px; font-weight: 600; color: var(--muted); margin: 0 0 4px; padding-bottom: 6px; border-bottom: 1px solid var(--rule, rgba(127,127,127,.25)); }
+  .life ul.log li { display: block; padding: 9px 0; }
+  .life ul.log .d { display: block; }
+  ul.log .wx { display: block; margin-top: 3px; font-size: 14.5px; line-height: 1.5; }
+  @media (max-width: 600px) { .life { grid-template-columns: 1fr; gap: 20px; } }
 
   footer { margin-top: 48px; padding-top: 16px; border-top: 1px dashed var(--rule); color: var(--faint); font-size: 13.5px; }
 
@@ -229,12 +235,26 @@
   <p class="intro">In review: <a href="https://github.com/vllm-project/speculators/pull/1599">Speculators #1599</a> · <a href="https://github.com/vllm-project/vllm/pull/71129">vLLM #71129</a> · <a href="https://github.com/sgl-project/sglang/pull/53954">SGLang #53954</a>, <a href="https://github.com/sgl-project/sglang/pull/54039">#54039</a>, <a href="https://github.com/sgl-project/sglang/pull/54201">#54201</a> · <a href="https://github.com/flashinfer-ai/flashinfer/pull/10134">FlashInfer #10134</a> · <a href="https://github.com/vllm-project/vllm-omni/pull/11355">vLLM-Omni #11355</a></p>
 
   <h2 class="serif">Life</h2>
-  <ul class="log work">
-    <li><span class="d">2020 → now</span><span><span class="t">Meta</span>, data scientist <span class="x">· ads monetization, helping teams measure and prove incremental revenue</span></span></li>
-    <li><span class="d">2021 → 2025</span><span><img class="lg" src="/assets/logos/gatech.svg" alt="Georgia Tech logo" width="18" height="18"><span class="t">Georgia Tech</span>, MS Computer Science, Artificial Intelligence<span class="sup">Computer Vision, NLP, Knowledge-Based AI, Game AI, Operating Systems, Computer Networks</span></span></li>
-    <li><span class="d">2012</span><span><img class="lg" src="/assets/logos/goettingen.svg" alt="University of Göttingen logo" width="18" height="18"><span class="t">Georg-August-Universität Göttingen</span>, research scholar<span class="sup">Professor Dirk Semmann · supervised by Peter Bednarik</span></span></li>
-    <li><span class="d">2011 → 2012</span><span><img class="lg" src="/assets/logos/umich.svg" alt="University of Michigan logo" width="18" height="18"><span class="t">University of Michigan, Ann Arbor</span>, research assistant <span class="x">· Computer Science department, <a href="https://strategicreasoning.org/">Strategic Reasoning Group</a></span><span class="sup">supervised by Michael Wellman</span></span></li>
-  </ul>
+  <p class="intro life-theme">My work has always followed the money: keeping it honest (fraud, integrity), predicting it (earnings estimates, revenue, chargebacks), and now saving it (LLM inference optimization).</p>
+  <div class="life">
+    <div>
+      <h3>Work</h3>
+      <ul class="log work">
+        <li><span class="d">2026 → now</span><span><span class="t">Whitebad Labs</span>, founder<span class="wx">LLM inference research lab for faster, cheaper LLM serving</span></span></li>
+        <li><span class="d">2020 → now</span><span><span class="t">Meta</span>, data scientist<span class="sup">Monetization · R&amp;D Science · Business Integrity</span><span class="wx">Go-to person for Meta's can't-fail measurement problems. When orgs (Monetization, Business Integrity) couldn't prove whether a product made or harmed money, I set the goal, designed the method, and led engineering to build it end to end. Brought in 14% of Meta's revenue.</span></span></li>
+        <li><span class="d">2019 → 2020</span><span><span class="t">Amazon Web Services</span>, fraud prevention<span class="wx">Predicting fraud and chargebacks before they cost money; fraud costs down 60% in 2019.</span></span></li>
+        <li><span class="d">2016 → 2019</span><span><span class="t">Bloomberg</span>, global data analyst<span class="wx">Forecast earnings estimates for global tickers, the numbers investors on the Bloomberg Terminal use to price stocks.</span></span></li>
+      </ul>
+    </div>
+    <div>
+      <h3>Study</h3>
+      <ul class="log work">
+        <li><span class="d">2021 → 2025</span><span><img class="lg" src="/assets/logos/gatech.svg" alt="Georgia Tech logo" width="18" height="18"><span class="t">Georgia Tech</span>, MS Computer Science, Artificial Intelligence<span class="sup">Computer Vision, NLP, Knowledge-Based AI, Game AI, Operating Systems, Computer Networks</span></span></li>
+        <li><span class="d">2012</span><span><img class="lg" src="/assets/logos/goettingen.svg" alt="University of Göttingen logo" width="18" height="18"><span class="t">Georg-August-Universität Göttingen</span>, research scholar<span class="wx">Agent-based modeling of the evolution of human cooperation.</span><span class="sup">Professor Dirk Semmann · supervised by Peter Bednarik</span></span></li>
+        <li><span class="d">2011 → 2012</span><span><img class="lg" src="/assets/logos/umich.svg" alt="University of Michigan logo" width="18" height="18"><span class="t">University of Michigan, Ann Arbor</span>, research assistant <span class="x">· Computer Science department, <a href="https://strategicreasoning.org/">Strategic Reasoning Group</a></span><span class="wx">Game theory for auctions.</span><span class="sup">supervised by Michael Wellman</span></span></li>
+      </ul>
+    </div>
+  </div>
 
   <footer><span class="mono">© 2026 Carmen Lok</span></footer>
 </main>
