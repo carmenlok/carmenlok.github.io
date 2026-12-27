@@ -230,11 +230,11 @@
 
   <h2 class="serif">Changelog</h2>
   <ul class="log">
-    <li><span class="d">2026-12-22</span><span><span class="t">Configurable gradient clipping for drafter training</span> (<a href="https://github.com/vllm-project/speculators/pull/1598">Speculators #1598</a>, merged)<span class="wx">new <code>--max-grad-norm</code> flag; clipping fired on 2–50% of updates in the batch-size study</span></span></li>
+    <li><span class="d">2026-12-22</span><span><span class="t">Configurable gradient clipping for drafter training</span><span class="wx">new <code>--max-grad-norm</code> flag; clipping fired on 2–50% of updates in the batch-size study (<a href="https://github.com/vllm-project/speculators/pull/1598">Speculators #1598</a>, merged)</span></span></li>
     <li><span class="d">2026-12-05</span><span><span class="t">Found while building HeteroFlash: llama.cpp got stuck on a Linux lock when streaming MoE experts from SSD.</span><span class="wx">Optimized reads go straight from the SSD: DeepSeek-V4-Flash on a DGX Spark decodes 4.7&times; faster (0.89 &rarr; 4.2 tok/s), prompt ~10&times; faster. (<a href="https://github.com/ggml-org/llama.cpp/pull/33698">llama.cpp #33698</a>)</span></span></li>
-    <li><span class="d">2026-12-04</span><span><span class="t">Text-only turns no longer start speech synthesis</span> (<a href="https://github.com/vllm-project/vllm-omni/pull/10033">vLLM-Omni #10033</a>, merged)<span class="wx">JoyAI-VL-Interaction skips the speech-decoder prewarm when a reply has no audio</span></span></li>
-    <li><span class="d">2026-11-30</span><span><span class="t">JoyAI-VL-Interaction recipe for one RTX PRO 6000</span> (<a href="https://github.com/vllm-project/vllm-omni/pull/11356">vLLM-Omni #11356</a>, merged)<span class="wx">tested single-GPU flags and expected numbers</span></span></li>
-    <li><span class="d">2026-10-21</span><span><span class="t">Humming vs Marlin benchmarks for the Humming release</span> (<a href="https://vllm.ai/blog/2026-10-21-humming">vLLM blog</a>)<span class="wx">end-to-end comparison on SM121 with Ant Group</span></span></li>
+    <li><span class="d">2026-12-04</span><span><span class="t">Text-only turns no longer start speech synthesis</span><span class="wx">JoyAI-VL-Interaction skips the speech-decoder prewarm when a reply has no audio (<a href="https://github.com/vllm-project/vllm-omni/pull/10033">vLLM-Omni #10033</a>, merged)</span></span></li>
+    <li><span class="d">2026-11-30</span><span><span class="t">JoyAI-VL-Interaction recipe for one RTX PRO 6000</span><span class="wx">tested single-GPU flags and expected numbers (<a href="https://github.com/vllm-project/vllm-omni/pull/11356">vLLM-Omni #11356</a>, merged)</span></span></li>
+    <li><span class="d">2026-10-21</span><span><span class="t">Humming vs Marlin benchmarks for the Humming release</span><span class="wx">end-to-end comparison on SM121 with Ant Group (<a href="https://vllm.ai/blog/2026-10-21-humming">vLLM blog</a>)</span></span></li>
   </ul>
 
   <h2 class="serif">Life</h2>
