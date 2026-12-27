@@ -156,11 +156,12 @@
   ul.log .sup { display: block; margin-top: 2px; font-size: 13px; color: var(--muted); }
   ul.work li { grid-template-columns: 128px 1fr; }
   @media (max-width: 600px) { ul.log li, ul.work li { grid-template-columns: 1fr; gap: 0; } }
-  .life { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 32px; }
+  .life { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 44px; margin-top: 8px; }
   .life h3 { font-family: Inter, sans-serif; font-size: 13px; font-weight: 600; color: var(--muted); margin: 0 0 4px; padding-bottom: 6px; border-bottom: 1px solid var(--rule, rgba(127,127,127,.25)); }
-  .life ul.log li { display: block; padding: 9px 0; }
+  .life ul.log li { display: block; padding: 14px 0; }
+  .life ul.log .sup { font-size: 12.5px; }
   .life ul.log .d { display: block; }
-  ul.log .wx { display: block; margin-top: 3px; font-size: 14.5px; line-height: 1.5; }
+  ul.log .wx { display: block; margin-top: 5px; font-size: 14px; line-height: 1.55; color: var(--muted); }
   @media (max-width: 600px) { .life { grid-template-columns: 1fr; gap: 20px; } }
 
   footer { margin-top: 48px; padding-top: 16px; border-top: 1px dashed var(--rule); color: var(--faint); font-size: 13.5px; }
@@ -240,7 +241,7 @@
       <h3>Work</h3>
       <ul class="log work">
         <li><span class="d">2026 → now</span><span><span class="t">Whitebad Labs</span>, founder<span class="wx">LLM inference research lab for faster, cheaper LLM serving</span></span></li>
-        <li><span class="d">2020 → now</span><span><span class="t">Meta</span>, data scientist<span class="sup">Monetization · R&amp;D Science · Business Integrity</span><span class="wx">Go-to person for Meta's can't-fail measurement problems. When orgs (Monetization, Business Integrity) couldn't prove whether a product made or harmed money, I set the goal, designed the method, and led engineering to build it end to end. Brought in 14% of Meta's revenue.</span></span></li>
+        <li><span class="d">2020 → now</span><span><span class="t">Meta</span>, data scientist<span class="wx">Go-to person for Meta's can't-fail measurement problems. When orgs (Monetization, Business Integrity) couldn't prove whether a product made or harmed money, I set the goal, designed the method, and led engineering to build it end to end. Brought in 14% of Meta's revenue.</span></span></li>
         <li><span class="d">2019 → 2020</span><span><span class="t">Amazon Web Services</span>, fraud prevention<span class="wx">Predicting fraud and chargebacks before they cost money; fraud costs down 60% in 2019.</span></span></li>
         <li><span class="d">2016 → 2019</span><span><span class="t">Bloomberg</span>, global data analyst<span class="wx">Forecast earnings estimates for global tickers, the numbers investors on the Bloomberg Terminal use to price stocks.</span></span></li>
       </ul>
